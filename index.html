@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Single-Threaded vs. Multithreaded CPU Cores</title>
+  <title>Single-Threaded vs. Multithreaded CPU Core</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
+      --bg: #f8fafc;
+      --card: #ffffff;
       --fg: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
       --thread-a: #2563eb;
       --thread-b: #10b981;
       --good: #059669;
@@ -22,14 +22,14 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #090e1a;
-        --surface: #111827;
-        --surface-2: #172033;
+        --bg: #0b1120;
+        --card: #111827;
         --fg: #f1f5f9;
         --muted: #94a3b8;
-        --border: #1f2b3f;
+        --border: #1e293b;
         --primary: #3b82f6;
         --primary-fg: #ffffff;
+        --secondary: #1e293b;
         --thread-a: #60a5fa;
         --thread-b: #34d399;
         --good: #34d399;
@@ -39,54 +39,36 @@
 
     * { box-sizing: border-box; }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100vh;
+      padding: 1.5rem 1rem;
       background: var(--bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      line-height: 1.4;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      width: 100%;
-      min-height: 100vh;
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .panel {
-      background: var(--surface);
+    .card {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
     }
 
-    /* Full-width header bar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
-    }
-
-    .title-wrap h1 {
-      margin: 0;
-      font-size: 1.15rem;
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
     }
 
-    .title-wrap p {
-      margin: 2px 0 0;
-      font-size: 12.5px;
+    .subtitle {
+      margin: 0 0 1rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
@@ -94,73 +76,34 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
     }
 
     .btn-group {
-      display: inline-flex;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
     }
 
     button.ctrl {
-      padding: 6px 11px;
+      padding: 0.35rem 0.7rem;
       border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
+      border: 1px solid var(--border);
+      background: var(--secondary);
       color: var(--fg);
       font-size: 12.5px;
-      font-weight: 550;
+      font-weight: 500;
       cursor: pointer;
-      white-space: nowrap;
-    }
-
-    button.ctrl:hover {
-      background: color-mix(in srgb, var(--primary) 12%, transparent);
     }
 
     button.ctrl.active {
       background: var(--primary);
       color: var(--primary-fg);
-    }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Main 2-column full-screen workspace */
-    .workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 1.9fr) minmax(330px, 1fr);
-      gap: 12px;
-      align-items: stretch;
-    }
-
-    .left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .timeline-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      border-color: var(--primary);
     }
 
     .legend-bar {
@@ -168,9 +111,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
       font-size: 12.5px;
       color: var(--muted);
     }
@@ -178,638 +120,316 @@
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 0.9rem;
     }
 
     .legend span {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 0.4rem;
     }
 
     .swatch {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 3px;
       display: inline-block;
     }
 
     .swatch-a {
       background: color-mix(in srgb, var(--thread-a) 28%, transparent);
-      border: 1.5px solid var(--thread-a);
+      border: 1px solid var(--thread-a);
     }
 
     .swatch-b {
       background: color-mix(in srgb, var(--thread-b) 28%, transparent);
-      border: 1.5px solid var(--thread-b);
+      border: 1px solid var(--thread-b);
     }
 
     .swatch-s {
       background: repeating-linear-gradient(
         -45deg,
-        color-mix(in srgb, var(--warn) 22%, transparent),
-        color-mix(in srgb, var(--warn) 22%, transparent) 3px,
-        transparent 3px,
-        transparent 6px
+        color-mix(in srgb, var(--muted) 18%, transparent),
+        color-mix(in srgb, var(--muted) 18%, transparent) 2px,
+        transparent 2px,
+        transparent 4px
       );
-      border: 1.5px dashed color-mix(in srgb, var(--warn) 70%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--muted) 60%, transparent);
     }
 
-    .clock-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--fg);
-      font-weight: 700;
-      font-size: 12.5px;
-    }
-
-    /* Cycle header row */
-    .cycle-header {
-      display: grid;
-      grid-template-columns: repeat(16, minmax(0, 1fr));
-      gap: 4px;
-      margin-bottom: 2px;
-    }
-
-    .cycle-tick {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      padding: 2px 0;
-      border-radius: 4px;
-    }
-
-    .cycle-tick.active {
-      background: color-mix(in srgb, var(--primary) 16%, transparent);
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .lanes-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-      justify-content: center;
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
 
     .lane {
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      padding: 0.65rem 0;
+      border-top: 1px solid var(--border);
     }
 
-    .lane.win-border {
-      border-color: color-mix(in srgb, var(--good) 45%, transparent);
+    .lane:first-of-type {
+      border-top: none;
+      padding-top: 0;
     }
 
     .lane-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 0.4rem;
+      margin-bottom: 0.4rem;
       font-size: 13px;
     }
 
-    .lane-title { font-weight: 700; }
-    .lane-sub { color: var(--muted); font-size: 12px; margin-left: 4px; }
-    .lane-stat { font-size: 12px; color: var(--muted); }
+    .lane-title {
+      font-weight: 650;
+    }
+
+    .lane-sub {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .lane-stat {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
     .badge-win {
       display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
+      margin-left: 0.4rem;
+      padding: 0.05rem 0.45rem;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--good);
-      background: color-mix(in srgb, var(--good) 14%, transparent);
+      background: color-mix(in srgb, var(--good) 15%, transparent);
       border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
     }
 
     .cycle-grid {
       display: grid;
       grid-template-columns: repeat(16, minmax(0, 1fr));
-      gap: 4px;
+      gap: 3px;
     }
 
-    .multi-row {
+    .cycle-stack {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 3px;
     }
-
-    .multi-row + .multi-row { margin-top: 4px; }
-
-    .core-tag {
-      width: 44px;
-      flex-shrink: 0;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .multi-row .cycle-grid { flex: 1; }
 
     .cell {
-      height: 44px;
-      border-radius: 6px;
+      height: 30px;
+      border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 650;
       cursor: pointer;
       padding: 0;
-      transition: transform 120ms ease, box-shadow 120ms ease;
+      transition: transform 120ms ease;
     }
 
-    .cell.compact { height: 32px; }
+    .cell.compact { height: 22px; }
 
     .slot-a {
-      background: color-mix(in srgb, var(--thread-a) 24%, transparent);
-      border: 1.5px solid var(--thread-a);
+      background: color-mix(in srgb, var(--thread-a) 25%, transparent);
+      border: 1px solid var(--thread-a);
       color: var(--fg);
     }
 
     .slot-b {
-      background: color-mix(in srgb, var(--thread-b) 24%, transparent);
-      border: 1.5px solid var(--thread-b);
+      background: color-mix(in srgb, var(--thread-b) 25%, transparent);
+      border: 1px solid var(--thread-b);
       color: var(--fg);
     }
 
     .slot-s {
       background: repeating-linear-gradient(
         -45deg,
-        color-mix(in srgb, var(--warn) 16%, transparent),
-        color-mix(in srgb, var(--warn) 16%, transparent) 4px,
-        transparent 4px,
-        transparent 8px
+        color-mix(in srgb, var(--muted) 12%, transparent),
+        color-mix(in srgb, var(--muted) 12%, transparent) 3px,
+        transparent 3px,
+        transparent 6px
       );
-      border: 1.5px dashed color-mix(in srgb, var(--warn) 65%, transparent);
-      color: var(--warn);
-      font-size: 11px;
+      border: 1px dashed color-mix(in srgb, var(--muted) 50%, transparent);
+      color: var(--muted);
     }
 
     .slot-empty {
-      background: var(--surface);
+      background: color-mix(in srgb, var(--secondary) 60%, transparent);
       border: 1px solid var(--border);
       color: transparent;
     }
 
     .slot-done {
-      background: color-mix(in srgb, var(--good) 7%, transparent);
-      border: 1px dashed color-mix(in srgb, var(--good) 35%, transparent);
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
       color: transparent;
     }
 
     .slot-current {
-      box-shadow: 0 0 0 2.5px var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
       transform: scale(1.06);
       z-index: 2;
     }
 
     .insight {
-      padding: 10px 14px;
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.85rem;
       border-radius: 8px;
-      background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
-      border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+      background: var(--secondary);
+      border: 1px solid var(--border);
       font-size: 13px;
       color: var(--fg);
-      min-height: 44px;
-      display: flex;
-      align-items: center;
+      min-height: 2.8rem;
     }
 
-    /* Bottom Utilization Comparison Panel */
-    .util-panel h2, .side-section h2 {
-      margin: 0 0 10px;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    .util-bars {
+    .scorecards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
     }
 
-    .util-item {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .util-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
-    .util-track {
-      height: 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      display: flex;
-    }
-
-    .util-active {
-      background: var(--good);
-      transition: width 220ms ease;
-    }
-
-    .util-stall {
-      background: color-mix(in srgb, var(--warn) 65%, transparent);
-      transition: width 220ms ease;
-    }
-
-    .util-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    /* Right Panel: Live Core Schematic */
-    .schematic-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .cpu-box {
-      padding: 10px 12px;
+    .scorecard {
+      padding: 0.7rem 0.8rem;
       border-radius: 8px;
-      background: var(--surface-2);
       border: 1px solid var(--border);
+      background: transparent;
     }
 
-    .cpu-box-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
+    .scorecard.highlight {
+      border-color: color-mix(in srgb, var(--good) 55%, transparent);
+      background: color-mix(in srgb, var(--good) 6%, transparent);
     }
 
-    .regs-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .reg-chip {
-      padding: 5px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+    .sc-label {
       font-size: 12px;
-      text-align: center;
-      font-weight: 600;
       color: var(--muted);
-      transition: all 140ms ease;
+      margin-bottom: 0.2rem;
     }
 
-    .reg-chip.on-a {
-      background: color-mix(in srgb, var(--thread-a) 20%, var(--surface));
-      border-color: var(--thread-a);
-      color: var(--fg);
-    }
-
-    .reg-chip.on-b {
-      background: color-mix(in srgb, var(--thread-b) 20%, var(--surface));
-      border-color: var(--thread-b);
-      color: var(--fg);
-    }
-
-    .pipe-box {
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      text-align: center;
-      font-size: 12.5px;
+    .sc-val {
+      font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    .sc-note {
+      font-size: 12px;
       color: var(--muted);
-      transition: all 140ms ease;
+      margin-top: 0.15rem;
     }
-
-    .pipe-box.exec-a {
-      background: color-mix(in srgb, var(--thread-a) 22%, var(--surface));
-      border-color: var(--thread-a);
-      color: var(--fg);
-    }
-
-    .pipe-box.exec-b {
-      background: color-mix(in srgb, var(--thread-b) 22%, var(--surface));
-      border-color: var(--thread-b);
-      color: var(--fg);
-    }
-
-    .pipe-box.stalled {
-      background: color-mix(in srgb, var(--warn) 16%, var(--surface));
-      border: 1.5px dashed var(--warn);
-      color: var(--warn);
-    }
-
-    .pipe-box.finished {
-      background: color-mix(in srgb, var(--good) 16%, var(--surface));
-      border-color: var(--good);
-      color: var(--good);
-    }
-
-    .dual-cores {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    /* Scorecards */
-    .score-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .score-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .score-row.highlight {
-      border-color: color-mix(in srgb, var(--good) 50%, transparent);
-      background: color-mix(in srgb, var(--good) 7%, var(--surface-2));
-    }
-
-    .score-name { font-size: 12.5px; font-weight: 650; }
-    .score-sub { font-size: 11.5px; color: var(--muted); }
-    .score-metric { text-align: right; font-weight: 750; font-size: 13.5px; }
 
     .good { color: var(--good); }
     .warn { color: var(--warn); }
 
-    .takeaways {
-      margin: 0;
-      padding-left: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .takeaways strong { color: var(--fg); }
-
-    @media (max-width: 1080px) {
-      .workspace { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 680px) {
-      .app { padding: 10px; }
-      .util-bars { grid-template-columns: 1fr; }
-      .cycle-grid, .cycle-header { gap: 2px; }
-      .cell { height: 34px; font-size: 11px; }
-      .cell.compact { height: 24px; }
-      .core-tag { width: 32px; font-size: 10.5px; }
+    @media (max-width: 620px) {
+      .cycle-grid { gap: 2px; }
+      .scorecards { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Full-width Header & Controls -->
-    <header class="panel topbar">
-      <div class="title-wrap">
-        <h1>Single-Threaded vs. Multithreaded CPU Core Simulator</h1>
-        <p>Compare how a 1-thread core stalls on memory while a multithreaded core (SMT) & multi-core CPU maximize throughput.</p>
+  <main class="card">
+    <h1>Why Multithreaded CPU Cores Outperform Single-Threaded Cores</h1>
+    <p class="subtitle">
+      Watch how a <strong>single-threaded core</strong> wastes clock cycles waiting on memory, while a
+      <strong>multithreaded core (SMT / Hyper-Threading)</strong> fills idle gaps with Thread B—and
+      <strong>multi-core</strong> runs both in true parallel.
+    </p>
+
+    <div class="controls">
+      <div class="btn-group">
+        <button id="btn-play" type="button" class="ctrl active">Pause</button>
+        <button id="btn-step" type="button" class="ctrl">Step</button>
+        <button id="btn-reset" type="button" class="ctrl">Reset</button>
       </div>
-
-      <div class="controls">
-        <div class="btn-group">
-          <button id="btn-play" type="button" class="ctrl active">Pause</button>
-          <button id="btn-step" type="button" class="ctrl">Step</button>
-          <button id="btn-reset" type="button" class="ctrl">Reset</button>
-        </div>
-        <div class="btn-group" role="group" aria-label="Simulation speed">
-          <button data-speed="700" type="button" class="ctrl speed-btn">0.5×</button>
-          <button data-speed="380" type="button" class="ctrl speed-btn active">1×</button>
-          <button data-speed="170" type="button" class="ctrl speed-btn">2×</button>
-        </div>
-        <div class="btn-group" role="group" aria-label="Workload type">
-          <button id="wl-memory" type="button" class="ctrl active">Memory-Heavy</button>
-          <button id="wl-compute" type="button" class="ctrl">CPU-Bound</button>
-        </div>
+      <div class="btn-group" role="group" aria-label="Workload type">
+        <button id="wl-memory" type="button" class="ctrl active">Memory-Heavy (Cache Misses)</button>
+        <button id="wl-compute" type="button" class="ctrl">CPU-Bound (Pure Math)</button>
       </div>
-    </header>
-
-    <!-- Full-Screen 2-Column Workspace -->
-    <div class="workspace">
-      <!-- LEFT COLUMN: Execution Timeline + Utilization Bars -->
-      <div class="left-col">
-        <section class="panel timeline-panel">
-          <div class="legend-bar">
-            <div class="legend">
-              <span><i class="swatch swatch-a"></i>Thread A Instruction</span>
-              <span><i class="swatch swatch-b"></i>Thread B Instruction</span>
-              <span><i class="swatch swatch-s"></i>Stall / Idle Core Cycle</span>
-            </div>
-            <div class="clock-pill mono">Clock Cycle <span id="cycle-num">0</span> / 16</div>
-          </div>
-
-          <div class="lanes-wrap">
-            <!-- Cycle numbers -->
-            <div id="cycle-header" class="cycle-header mono"></div>
-
-            <!-- Lane 1: Single-Threaded -->
-            <div class="lane">
-              <div class="lane-head">
-                <div>
-                  <span class="lane-title">1. Single-Threaded Core</span>
-                  <span class="lane-sub">(1 core, 1 thread — baseline)</span>
-                </div>
-                <div id="stat-single" class="lane-stat mono">0/8 ops</div>
-              </div>
-              <div id="grid-single" class="cycle-grid"></div>
-            </div>
-
-            <!-- Lane 2: Multithreaded Core (SMT) -->
-            <div id="lane-smt" class="lane">
-              <div class="lane-head">
-                <div>
-                  <span class="lane-title">2. Multithreaded Core (SMT / Hyper-Threading)</span>
-                  <span class="lane-sub">(1 physical core, 2 hardware threads)</span>
-                  <span id="badge-smt" class="badge-win" style="display:none"></span>
-                </div>
-                <div id="stat-smt" class="lane-stat mono">0/8 ops</div>
-              </div>
-              <div id="grid-smt" class="cycle-grid"></div>
-            </div>
-
-            <!-- Lane 3: Multi-Core -->
-            <div id="lane-multi" class="lane">
-              <div class="lane-head">
-                <div>
-                  <span class="lane-title">3. Multi-Core CPU</span>
-                  <span class="lane-sub">(2 physical cores, 2 threads in parallel)</span>
-                  <span id="badge-multi" class="badge-win" style="display:none"></span>
-                </div>
-                <div id="stat-multi" class="lane-stat mono">0/8 ops</div>
-              </div>
-              <div class="multi-row">
-                <span class="core-tag mono">Core 1</span>
-                <div id="grid-multi-0" class="cycle-grid"></div>
-              </div>
-              <div class="multi-row">
-                <span class="core-tag mono">Core 2</span>
-                <div id="grid-multi-1" class="cycle-grid"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="insight" class="insight"></div>
-        </section>
-
-        <!-- Live Core Efficiency Bars -->
-        <section class="panel util-panel">
-          <h2>Live Core Efficiency (Active Work vs. Wasted Stalls)</h2>
-          <div class="util-bars">
-            <div class="util-item">
-              <div class="util-meta">
-                <span>Single-Threaded</span>
-                <span id="u-single-pct" class="mono warn">0% active</span>
-              </div>
-              <div class="util-track">
-                <div id="u-single-act" class="util-active" style="width:0%"></div>
-                <div id="u-single-stl" class="util-stall" style="width:0%"></div>
-              </div>
-              <div id="u-single-sub" class="util-sub mono">0 ops · 0 stalls</div>
-            </div>
-
-            <div class="util-item">
-              <div class="util-meta">
-                <span>Multithreaded (SMT)</span>
-                <span id="u-smt-pct" class="mono good">0% active</span>
-              </div>
-              <div class="util-track">
-                <div id="u-smt-act" class="util-active" style="width:0%"></div>
-                <div id="u-smt-stl" class="util-stall" style="width:0%"></div>
-              </div>
-              <div id="u-smt-sub" class="util-sub mono">0 ops · 0 stalls</div>
-            </div>
-
-            <div class="util-item">
-              <div class="util-meta">
-                <span>Multi-Core (2 Cores)</span>
-                <span id="u-multi-pct" class="mono good">0 ops/cycle</span>
-              </div>
-              <div class="util-track">
-                <div id="u-multi-act" class="util-active" style="width:0%"></div>
-                <div id="u-multi-stl" class="util-stall" style="width:0%"></div>
-              </div>
-              <div id="u-multi-sub" class="util-sub mono">0 ops · parallel execution</div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- RIGHT COLUMN: Live CPU Core Hardware View + Scorecards + Takeaways -->
-      <aside class="right-col">
-        <section class="panel side-section">
-          <h2>Live CPU Hardware State</h2>
-          <div class="schematic-grid">
-            <!-- Single-Threaded Hardware -->
-            <div class="cpu-box">
-              <div class="cpu-box-head">
-                <span>Single-Threaded Core</span>
-                <span class="mono" style="color:var(--muted);font-size:11.5px">1 Register Set</span>
-              </div>
-              <div id="hw-single-pipe" class="pipe-box mono">Idle — Ready</div>
-            </div>
-
-            <!-- SMT Hardware -->
-            <div class="cpu-box">
-              <div class="cpu-box-head">
-                <span>Multithreaded Core (SMT)</span>
-                <span class="mono" style="color:var(--good);font-size:11.5px">2 Register Sets → 1 Core</span>
-              </div>
-              <div class="regs-row">
-                <div id="hw-smt-reg-a" class="reg-chip mono">Thread A State</div>
-                <div id="hw-smt-reg-b" class="reg-chip mono">Thread B State</div>
-              </div>
-              <div id="hw-smt-pipe" class="pipe-box mono">Shared Execution Unit</div>
-            </div>
-
-            <!-- Multi-Core Hardware -->
-            <div class="cpu-box">
-              <div class="cpu-box-head">
-                <span>Multi-Core CPU</span>
-                <span class="mono" style="color:var(--good);font-size:11.5px">2 Independent Cores</span>
-              </div>
-              <div class="dual-cores">
-                <div id="hw-multi-0" class="pipe-box mono">Core 1: Ready</div>
-                <div id="hw-multi-1" class="pipe-box mono">Core 2: Ready</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel side-section">
-          <h2>Benchmark Scorecard</h2>
-          <div class="score-list">
-            <div class="score-row">
-              <div>
-                <div class="score-name">Single-Threaded Core</div>
-                <div id="sc-single-note" class="score-sub">50% util · 8 wasted stalls</div>
-              </div>
-              <div id="sc-single-val" class="score-metric mono warn">16 cycles</div>
-            </div>
-
-            <div class="score-row highlight">
-              <div>
-                <div class="score-name">Multithreaded Core (SMT)</div>
-                <div id="sc-smt-note" class="score-sub">80% util · 75% fewer stalls</div>
-              </div>
-              <div id="sc-smt-val" class="score-metric mono good">10 cycles · 1.6×</div>
-            </div>
-
-            <div class="score-row highlight">
-              <div>
-                <div class="score-name">Multi-Core (2 Cores)</div>
-                <div id="sc-multi-note" class="score-sub">True parallel execution</div>
-              </div>
-              <div id="sc-multi-val" class="score-metric mono good">8 cycles · 2.0×</div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel side-section" style="flex:1">
-          <h2>Why Multithreading Wins</h2>
-          <ul class="takeaways">
-            <li><strong>Eliminates idle stall bubbles:</strong> When Thread A waits on RAM, an SMT core instantly switches to Thread B in 1 clock cycle.</li>
-            <li><strong>Higher silicon efficiency:</strong> SMT adds ~5% chip area for a second register set, yet boosts memory-heavy throughput up to 1.6× on 1 core.</li>
-            <li><strong>True scaling with Multi-Core:</strong> On pure CPU-bound math (toggle above), 2 physical cores double speed where 1 shared core cannot.</li>
-          </ul>
-        </section>
-      </aside>
     </div>
-  </div>
+
+    <div class="legend-bar">
+      <div class="legend">
+        <span><i class="swatch swatch-a"></i>Thread A</span>
+        <span><i class="swatch swatch-b"></i>Thread B</span>
+        <span><i class="swatch swatch-s"></i>Stall / Wasted Cycle</span>
+      </div>
+      <div class="mono" style="color:var(--fg);font-weight:600">
+        Clock Cycle: <span id="cycle-num">0</span> / 16
+      </div>
+    </div>
+
+    <!-- Lane 1: Single-Threaded -->
+    <section class="lane">
+      <div class="lane-head">
+        <div>
+          <span class="lane-title">1. Single-Threaded Core</span>
+          <span class="lane-sub">(1 core, 1 thread — baseline)</span>
+        </div>
+        <div id="stat-single" class="lane-stat mono">0/8 ops</div>
+      </div>
+      <div id="grid-single" class="cycle-grid"></div>
+    </section>
+
+    <!-- Lane 2: Multithreaded Core (SMT) -->
+    <section class="lane">
+      <div class="lane-head">
+        <div>
+          <span class="lane-title">2. Multithreaded Core (SMT / Hyper-Threading)</span>
+          <span class="lane-sub">(1 core, 2 threads)</span>
+          <span id="badge-smt" class="badge-win" style="display:none"></span>
+        </div>
+        <div id="stat-smt" class="lane-stat mono">0/8 ops</div>
+      </div>
+      <div id="grid-smt" class="cycle-grid"></div>
+    </section>
+
+    <!-- Lane 3: Multi-Core -->
+    <section class="lane">
+      <div class="lane-head">
+        <div>
+          <span class="lane-title">3. Multi-Core CPU</span>
+          <span class="lane-sub">(2 cores, 2 threads in parallel)</span>
+          <span id="badge-multi" class="badge-win" style="display:none"></span>
+        </div>
+        <div id="stat-multi" class="lane-stat mono">0/8 ops</div>
+      </div>
+      <div class="cycle-stack">
+        <div id="grid-multi-0" class="cycle-grid"></div>
+        <div id="grid-multi-1" class="cycle-grid"></div>
+      </div>
+    </section>
+
+    <!-- Live Cycle Explanation -->
+    <div id="insight" class="insight"></div>
+
+    <!-- Bottom Comparison Scorecards -->
+    <div class="scorecards">
+      <div class="scorecard">
+        <div class="sc-label">Single-Threaded (1 Core)</div>
+        <div id="sc-single-val" class="sc-val mono warn">16 cycles</div>
+        <div id="sc-single-note" class="sc-note">50% active · 8 wasted stall cycles</div>
+      </div>
+      <div class="scorecard highlight">
+        <div class="sc-label">Multithreaded Core / SMT (1 Core)</div>
+        <div id="sc-smt-val" class="sc-val mono good">10 cycles (1.6× faster)</div>
+        <div id="sc-smt-note" class="sc-note">80% active · 75% fewer stalls on 1 core</div>
+      </div>
+      <div class="scorecard highlight">
+        <div class="sc-label">Multi-Core (2 Cores)</div>
+        <div id="sc-multi-val" class="sc-val mono good">8 cycles (2.0× faster)</div>
+        <div id="sc-multi-note" class="sc-note">True parallel execution across 2 cores</div>
+      </div>
+    </div>
+  </main>
 
   <script>
     const TOTAL_CYCLES = 16;
@@ -817,78 +437,78 @@
     const WORKLOADS = {
       memory: {
         totalOps: 8,
-        single: ['A1','S','S','A2','A3','S','S','A4', 'B1','S','S','B2','B3','S','S','B4'],
-        smt:    ['A1','B1','S','A2','B2','A3','B3','S', 'A4','B4', null,null,null,null,null,null],
+        single: ['A','S','S','A','A','S','S','A', 'B','S','S','B','B','S','S','B'],
+        smt:    ['A','B','S','A','B','A','B','S', 'A','B', null,null,null,null,null,null],
         multi: [
-          ['A1','S','S','A2','A3','S','S','A4', null,null,null,null,null,null,null,null],
-          ['B1','S','S','B2','B3','S','S','B4', null,null,null,null,null,null,null,null]
+          ['A','S','S','A','A','S','S','A', null,null,null,null,null,null,null,null],
+          ['B','S','S','B','B','S','S','B', null,null,null,null,null,null,null,null]
         ],
         smtSpeedup: '1.6× faster',
         multiSpeedup: '2.0× faster',
         summary: {
           singleVal: '16 cycles (1.0×)',
-          singleNote: '50% util · 8 wasted stall cycles',
-          smtVal: '10 cycles · 1.6×',
-          smtNote: '80% util · 75% fewer stalls on 1 core',
-          multiVal: '8 cycles · 2.0×',
-          multiNote: 'Both threads run in parallel on 2 cores'
+          singleNote: '50% core util · 8 wasted stall cycles',
+          smtVal: '10 cycles (1.6× faster)',
+          smtNote: '80% core util · 75% fewer stalls on 1 core',
+          multiVal: '8 cycles (2.0× faster)',
+          multiNote: 'Both threads finish simultaneously on 2 cores'
         },
         notes: [
-          'Click Play, Step, or any cycle block to inspect how each CPU handles cache misses.',
-          'Cycle 1: All three start Thread A (A1); Multi-Core starts Thread B (B1) on Core 2 simultaneously.',
-          'Cycle 2: Thread A stalls on RAM! Single-Thread sits idle, while the Multithreaded Core immediately runs B1.',
-          'Cycle 3: Both threads are waiting on RAM fetches simultaneously, causing a brief shared stall.',
-          'Cycle 4: Data for Thread A returns from RAM and A2 executes across all architectures.',
-          'Cycle 5: Single-Thread stays on A3; the Multithreaded Core seamlessly switches to B2 with zero OS overhead.',
-          'Cycle 6: Single-Thread stalls again after A3; the Multithreaded Core executes A3 before its next cache miss.',
-          'Cycle 7: Single-Thread wastes another cycle stalled on A; Multithreaded Core runs B3.',
-          'Cycle 8: Multi-Core finishes ALL 8 ops (2.0× faster)! Single-Thread has only just finished Thread A.',
-          'Cycle 9: Single-Thread finally starts B1 while the Multithreaded Core completes Thread A (A4).',
-          'Cycle 10: Multithreaded Core finishes ALL 8 ops in 10 cycles (1.6× faster, 80% util) on just 1 physical core!',
-          'Cycle 11: Single-Thread stalls on B1’s RAM fetch while both multithreaded CPUs are already finished.',
-          'Cycle 12: Single-Thread executes B2 sequentially.',
-          'Cycle 13: Single-Thread executes B3.',
+          'Click Play, Step, or any cycle box to see why multithreaded cores beat single-threaded cores.',
+          'Cycle 1: All three start Thread A; Multi-Core also starts Thread B on Core 2 at the same instant.',
+          'Cycle 2: Thread A stalls waiting on RAM! Single-Thread sits idle, while the Multithreaded Core immediately runs Thread B.',
+          'Cycle 3: Both threads are waiting on RAM at the same time, causing a short shared stall.',
+          'Cycle 4: Thread A data arrives from RAM and resumes execution.',
+          'Cycle 5: Single-Thread stays locked on A; the Multithreaded Core smoothly switches to Thread B with zero OS delay.',
+          'Cycle 6: Single-Thread stalls again on A; the Multithreaded Core keeps its execution units productive.',
+          'Cycle 7: Another wasted cycle for Single-Thread, while the Multithreaded Core executes Thread B.',
+          'Cycle 8: Multi-Core finishes BOTH threads (2.0× faster)! Single-Thread has only just finished Thread A.',
+          'Cycle 9: Single-Thread finally begins Thread B, while the Multithreaded Core finishes Thread A.',
+          'Cycle 10: Multithreaded Core finishes BOTH threads in 10 cycles (1.6× faster, 80% utilization) using just 1 physical core!',
+          'Cycle 11: Single-Thread stalls on Thread B’s memory fetch while both multithreaded CPUs are already done.',
+          'Cycle 12: Single-Thread is still working through Thread B sequentially.',
+          'Cycle 13: Single-Thread executes another Thread B instruction.',
           'Cycle 14: Another cache miss stalls the single-threaded core.',
-          'Cycle 15: Still waiting on RAM — 50% of Single-Thread’s cycles have been lost to stalls.',
-          'Finished: Single-Thread needed 16 cycles (8 stalls) vs. Multithreaded Core’s 10 cycles (2 stalls, 1.6× faster) and Multi-Core’s 8 cycles (2.0× faster).'
+          'Cycle 15: Still waiting on RAM — half of the single-threaded core’s cycles are wasted idle.',
+          'Result: Single-Thread took 16 cycles (50% util) vs. Multithreaded Core’s 10 cycles (80% util, 1.6× faster) and Multi-Core’s 8 cycles (2.0× faster).'
         ]
       },
       compute: {
         totalOps: 14,
-        single: ['A1','A2','A3','S','A4','A5','A6','A7', 'B1','B2','B3','S','B4','B5','B6','B7'],
-        smt:    ['A1','B1','A2','B2','A3','B3','A4','B4', 'A5','B5','A6','B6','A7','B7', null,null],
+        single: ['A','A','A','S','A','A','A','A', 'B','B','B','S','B','B','B','B'],
+        smt:    ['A','B','A','B','A','B','A','B', 'A','B','A','B','A','B', null,null],
         multi: [
-          ['A1','A2','A3','S','A4','A5','A6','A7', null,null,null,null,null,null,null,null],
-          ['B1','B2','B3','S','B4','B5','B6','B7', null,null,null,null,null,null,null,null]
+          ['A','A','A','S','A','A','A','A', null,null,null,null,null,null,null,null],
+          ['B','B','B','S','B','B','B','B', null,null,null,null,null,null,null,null]
         ],
         smtSpeedup: '1.14× faster',
         multiSpeedup: '2.0× faster',
         summary: {
           singleVal: '16 cycles (1.0×)',
-          singleNote: '88% util · 2 pipeline stall bubbles',
-          smtVal: '14 cycles · 1.14×',
-          smtNote: '100% util · 0 wasted stalls on 1 core',
-          multiVal: '8 cycles · 2.0×',
-          multiNote: 'True 2× compute throughput across 2 cores'
+          singleNote: '88% core util · 2 pipeline stall cycles',
+          smtVal: '14 cycles (1.14× faster)',
+          smtNote: '100% core util · eliminates every bubble',
+          multiVal: '8 cycles (2.0× faster)',
+          multiNote: 'True 2× speedup — 2 cores never share ALUs'
         },
         notes: [
-          'CPU-bound math workload: minimal memory stalls — compare 1-core SMT vs. 2-core Multi-Core.',
-          'Cycle 1: 1-core CPUs execute 1 math op; Multi-Core executes A1 and B1 simultaneously.',
-          'Cycle 2: Multithreaded Core interleaves B1 on the shared ALU.',
-          'Cycle 3: Single-Thread runs A3 back-to-back.',
-          'Cycle 4: A pipeline dependency stalls Single-Thread; the Multithreaded Core hides it completely with B2!',
-          'Cycle 5: Multithreaded Core sustains 100% core utilization with zero wasted cycles.',
-          'Cycle 6: With heavy math, Multi-Core pulls far ahead because 2 physical cores never share ALUs.',
-          'Cycle 7: Multi-Core is one cycle away from completing both threads.',
-          'Cycle 8: Multi-Core finishes ALL 14 ops in 8 cycles (2.0× faster)! Single-Thread only finishes Thread A.',
-          'Cycle 9: Single-Thread begins B1; Multithreaded Core keeps both threads moving at 100% utilization.',
-          'Cycle 10: Both 1-core CPUs execute 1 op per cycle.',
-          'Cycle 11: Multithreaded Core continues with zero pipeline stalls.',
-          'Cycle 12: Single-Thread hits Thread B’s brief pipeline dependency stall.',
-          'Cycle 13: Multithreaded Core finishes Thread A (A7).',
-          'Cycle 14: Multithreaded Core finishes ALL 14 ops in 14 cycles (100% util, 1.14× faster) with zero stalls!',
-          'Cycle 15: Single-Thread executes B6.',
-          'Finished: On CPU-bound math, Multithreaded Core hits 100% utilization (14 vs 16 cycles), while Multi-Core doubles speed (8 cycles).'
+          'CPU-bound workload (pure math): see how SMT still reaches 100% utilization and Multi-Core doubles speed.',
+          'Cycle 1: 1-core CPUs execute 1 math op per cycle; Multi-Core executes 2 ops simultaneously.',
+          'Cycle 2: Multithreaded Core alternates to Thread B, keeping both threads progressing together.',
+          'Cycle 3: Single-Thread executes Thread A back-to-back.',
+          'Cycle 4: A pipeline dependency stalls Single-Thread; the Multithreaded Core hides it completely by running Thread B!',
+          'Cycle 5: Multithreaded Core sustains 100% core utilization with zero stalls.',
+          'Cycle 6: On pure compute, Multi-Core pulls far ahead because 2 physical cores don’t share execution units.',
+          'Cycle 7: Multi-Core is one cycle from finishing both threads.',
+          'Cycle 8: Multi-Core finishes all 14 ops in 8 cycles (2.0× faster)! Single-Thread only finishes Thread A.',
+          'Cycle 9: Single-Thread starts Thread B; Multithreaded Core keeps interleaving A and B at 100% utilization.',
+          'Cycle 10: Both 1-core models run 1 math op per cycle.',
+          'Cycle 11: Multithreaded Core stays 100% saturated with zero bubbles.',
+          'Cycle 12: Single-Thread hits another brief pipeline stall on Thread B.',
+          'Cycle 13: Multithreaded Core finishes Thread A’s final op.',
+          'Cycle 14: Multithreaded Core finishes in 14 cycles (100% util, 1.14× faster) — still beats Single-Thread even with no RAM stalls!',
+          'Cycle 15: Single-Thread executes its second-to-last instruction.',
+          'Result: Even on CPU-bound math, Multithreaded Core hits 100% utilization (14 vs 16 cycles), while Multi-Core doubles throughput (8 cycles).'
         ]
       }
     };
@@ -896,7 +516,6 @@
     let workloadKey = 'memory';
     let currentCycle = 0;
     let playing = true;
-    let stepMs = 380;
     let timer = null;
 
     const btnPlay = document.getElementById('btn-play');
@@ -904,25 +523,20 @@
     const btnReset = document.getElementById('btn-reset');
     const btnMemory = document.getElementById('wl-memory');
     const btnCompute = document.getElementById('wl-compute');
-    const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
-
     const cycleNumEl = document.getElementById('cycle-num');
-    const cycleHeaderEl = document.getElementById('cycle-header');
     const insightEl = document.getElementById('insight');
     const statSingleEl = document.getElementById('stat-single');
     const statSmtEl = document.getElementById('stat-smt');
     const statMultiEl = document.getElementById('stat-multi');
     const badgeSmtEl = document.getElementById('badge-smt');
     const badgeMultiEl = document.getElementById('badge-multi');
-    const laneSmtEl = document.getElementById('lane-smt');
-    const laneMultiEl = document.getElementById('lane-multi');
 
-    const hwSinglePipe = document.getElementById('hw-single-pipe');
-    const hwSmtRegA = document.getElementById('hw-smt-reg-a');
-    const hwSmtRegB = document.getElementById('hw-smt-reg-b');
-    const hwSmtPipe = document.getElementById('hw-smt-pipe');
-    const hwMulti0 = document.getElementById('hw-multi-0');
-    const hwMulti1 = document.getElementById('hw-multi-1');
+    const scSingleVal = document.getElementById('sc-single-val');
+    const scSingleNote = document.getElementById('sc-single-note');
+    const scSmtVal = document.getElementById('sc-smt-val');
+    const scSmtNote = document.getElementById('sc-smt-note');
+    const scMultiVal = document.getElementById('sc-multi-val');
+    const scMultiNote = document.getElementById('sc-multi-note');
 
     const gridEls = {
       single: document.getElementById('grid-single'),
@@ -932,14 +546,6 @@
     };
 
     function initGrids() {
-      cycleHeaderEl.innerHTML = '';
-      for (let i = 0; i < TOTAL_CYCLES; i++) {
-        const tick = document.createElement('div');
-        tick.className = 'cycle-tick';
-        tick.textContent = `C${i + 1}`;
-        cycleHeaderEl.appendChild(tick);
-      }
-
       Object.entries(gridEls).forEach(([key, el]) => {
         el.innerHTML = '';
         const compact = key.startsWith('multi');
@@ -965,41 +571,20 @@
         cell.textContent = '';
         return;
       }
-      if (val && val.startsWith('A')) {
+      if (val === 'A') {
         cell.classList.add('slot-a');
-        cell.textContent = val;
-      } else if (val && val.startsWith('B')) {
+        cell.textContent = 'A';
+      } else if (val === 'B') {
         cell.classList.add('slot-b');
-        cell.textContent = val;
+        cell.textContent = 'B';
       } else if (val === 'S') {
         cell.classList.add('slot-s');
-        cell.textContent = 'IDLE';
+        cell.textContent = '·';
       } else {
         cell.classList.add('slot-done');
         cell.textContent = '';
       }
       if (isCurrent && val !== null) cell.classList.add('slot-current');
-    }
-
-    function setPipeState(el, val, prefix = '') {
-      el.classList.remove('exec-a', 'exec-b', 'stalled', 'finished');
-      if (currentCycle === 0) {
-        el.textContent = prefix ? `${prefix}: Ready` : 'Ready';
-        return;
-      }
-      if (val === null) {
-        el.classList.add('finished');
-        el.textContent = prefix ? `${prefix}: Done ✓` : 'Complete ✓';
-      } else if (val === 'S') {
-        el.classList.add('stalled');
-        el.textContent = prefix ? `${prefix}: STALLED` : 'STALLED (Waiting on RAM)';
-      } else if (val.startsWith('A')) {
-        el.classList.add('exec-a');
-        el.textContent = prefix ? `${prefix}: Exec ${val}` : `Executing ${val}`;
-      } else {
-        el.classList.add('exec-b');
-        el.textContent = prefix ? `${prefix}: Exec ${val}` : `Executing ${val}`;
-      }
     }
 
     function statsFor(arr, cycle) {
@@ -1008,13 +593,12 @@
         const v = arr[i];
         if (v !== null) {
           span = i + 1;
-          if (v === 'S') stalls++;
-          else ops++;
+          if (v === 'A' || v === 'B') ops++;
+          else if (v === 'S') stalls++;
         }
       }
       const util = span > 0 ? Math.round((ops / span) * 100) : 0;
-      const stallPct = span > 0 ? Math.round((stalls / span) * 100) : 0;
-      return { ops, stalls, span, util, stallPct };
+      return { ops, stalls, util };
     }
 
     function render() {
@@ -1024,77 +608,43 @@
       for (let i = 0; i < TOTAL_CYCLES; i++) {
         const revealed = i < currentCycle;
         const isCurrent = i === currentCycle - 1;
-        cycleHeaderEl.children[i].classList.toggle('active', isCurrent);
         applyCell(gridEls.single.children[i], wl.single[i], revealed, isCurrent);
         applyCell(gridEls.smt.children[i], wl.smt[i], revealed, isCurrent);
         applyCell(gridEls.multi0.children[i], wl.multi[0][i], revealed, isCurrent);
         applyCell(gridEls.multi1.children[i], wl.multi[1][i], revealed, isCurrent);
       }
 
-      const idx = currentCycle - 1;
-      const vSingle = idx >= 0 ? wl.single[idx] : undefined;
-      const vSmt = idx >= 0 ? wl.smt[idx] : undefined;
-      const vM0 = idx >= 0 ? wl.multi[0][idx] : undefined;
-      const vM1 = idx >= 0 ? wl.multi[1][idx] : undefined;
-
-      // Update live CPU hardware view
-      setPipeState(hwSinglePipe, vSingle);
-      setPipeState(hwSmtPipe, vSmt);
-      setPipeState(hwMulti0, vM0, 'Core 1');
-      setPipeState(hwMulti1, vM1, 'Core 2');
-
-      hwSmtRegA.classList.toggle('on-a', Boolean(vSmt && vSmt.startsWith('A')));
-      hwSmtRegB.classList.toggle('on-b', Boolean(vSmt && vSmt.startsWith('B')));
-
-      // Stats & utilization bars
       const sSingle = statsFor(wl.single, currentCycle);
       const sSmt = statsFor(wl.smt, currentCycle);
       const sM0 = statsFor(wl.multi[0], currentCycle);
       const sM1 = statsFor(wl.multi[1], currentCycle);
       const smtFinish = wl.smt.filter(Boolean).length;
       const multiOps = sM0.ops + sM1.ops;
-      const multiSpan = Math.max(sM0.span, sM1.span);
-      const multiIpc = multiSpan > 0 ? (multiOps / multiSpan).toFixed(2) : '0.00';
 
-      statSingleEl.textContent = `${sSingle.ops}/${wl.totalOps} ops · ${sSingle.util}% active · ${sSingle.stalls} stalls`;
-      statSmtEl.textContent = `${sSmt.ops}/${wl.totalOps} ops · ${sSmt.util}% active · ${sSmt.stalls} stalls`;
-      statMultiEl.textContent = `${multiOps}/${wl.totalOps} ops · ${multiIpc} ops/cycle`;
+      statSingleEl.textContent = `${sSingle.ops}/${wl.totalOps} ops · ${sSingle.util}% util · ${sSingle.stalls} stalls`;
+      statSmtEl.textContent = `${sSmt.ops}/${wl.totalOps} ops · ${sSmt.util}% util · ${sSmt.stalls} stalls`;
+      statMultiEl.textContent = `${multiOps}/${wl.totalOps} ops · 2 cores active`;
 
-      const smtDone = sSmt.ops === wl.totalOps;
-      const multiDone = multiOps === wl.totalOps;
-      laneSmtEl.classList.toggle('win-border', smtDone);
-      laneMultiEl.classList.toggle('win-border', multiDone);
+      if (sSmt.ops === wl.totalOps) {
+        badgeSmtEl.style.display = 'inline-block';
+        badgeSmtEl.textContent = `Done @ c${smtFinish} · ${wl.smtSpeedup}`;
+      } else {
+        badgeSmtEl.style.display = 'none';
+      }
 
-      badgeSmtEl.style.display = smtDone ? 'inline-block' : 'none';
-      if (smtDone) badgeSmtEl.textContent = `Done @ C${smtFinish} · ${wl.smtSpeedup}`;
+      if (multiOps === wl.totalOps) {
+        badgeMultiEl.style.display = 'inline-block';
+        badgeMultiEl.textContent = `Done @ c8 · ${wl.multiSpeedup}`;
+      } else {
+        badgeMultiEl.style.display = 'none';
+      }
 
-      badgeMultiEl.style.display = multiDone ? 'inline-block' : 'none';
-      if (multiDone) badgeMultiEl.textContent = `Done @ C8 · ${wl.multiSpeedup}`;
-
-      // Utilization bars
-      document.getElementById('u-single-pct').textContent = `${sSingle.util}% active`;
-      document.getElementById('u-single-act').style.width = `${sSingle.util}%`;
-      document.getElementById('u-single-stl').style.width = `${sSingle.stallPct}%`;
-      document.getElementById('u-single-sub').textContent = `${sSingle.ops} ops · ${sSingle.stalls} wasted stalls`;
-
-      document.getElementById('u-smt-pct').textContent = `${sSmt.util}% active`;
-      document.getElementById('u-smt-act').style.width = `${sSmt.util}%`;
-      document.getElementById('u-smt-stl').style.width = `${sSmt.stallPct}%`;
-      document.getElementById('u-smt-sub').textContent = `${sSmt.ops} ops · ${sSmt.stalls} wasted stalls`;
-
-      const multiPctFill = Math.min(100, Math.round((Number(multiIpc) / 2) * 100));
-      document.getElementById('u-multi-pct').textContent = `${multiIpc} ops/cycle`;
-      document.getElementById('u-multi-act').style.width = `${multiPctFill}%`;
-      document.getElementById('u-multi-stl').style.width = `${Math.max(0, 100 - multiPctFill) * (multiSpan > 0 ? 1 : 0)}%`;
-      document.getElementById('u-multi-sub').textContent = `${multiOps} ops across 2 parallel cores`;
-
-      // Scorecards
-      document.getElementById('sc-single-val').textContent = wl.summary.singleVal;
-      document.getElementById('sc-single-note').textContent = wl.summary.singleNote;
-      document.getElementById('sc-smt-val').textContent = wl.summary.smtVal;
-      document.getElementById('sc-smt-note').textContent = wl.summary.smtNote;
-      document.getElementById('sc-multi-val').textContent = wl.summary.multiVal;
-      document.getElementById('sc-multi-note').textContent = wl.summary.multiNote;
+      scSingleVal.textContent = wl.summary.singleVal;
+      scSingleNote.textContent = wl.summary.singleNote;
+      scSmtVal.textContent = wl.summary.smtVal;
+      scSmtNote.textContent = wl.summary.smtNote;
+      scMultiVal.textContent = wl.summary.multiVal;
+      scMultiNote.textContent = wl.summary.multiNote;
 
       insightEl.textContent = wl.notes[currentCycle] || wl.notes[0];
 
@@ -1126,7 +676,7 @@
             render();
           }
         }
-      }, stepMs);
+      }, 420);
     }
 
     btnPlay.addEventListener('click', () => (playing ? (stopTimer(), render()) : startTimer()));
@@ -1149,13 +699,6 @@
       workloadKey = 'compute';
       currentCycle = 0;
       startTimer();
-    });
-    speedBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        stepMs = Number(btn.dataset.speed);
-        speedBtns.forEach(b => b.classList.toggle('active', b === btn));
-        if (playing) startTimer();
-      });
     });
 
     initGrids();
