@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Single-Threaded vs. Multi-Threaded Applications</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
+      --single: #f59e0b;
+      --hybrid: #8b5cf6;
+      --multi: #10b981;
+      --ai: #06b6d4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --secondary: #1e293b;
+        --single: #fbbf24;
+        --hybrid: #a78bfa;
+        --multi: #34d399;
+        --ai: #22d3ee;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.15rem;
+      font-weight: 650;
+    }
+
+    .subtitle {
+      margin: 0 0 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+    }
+
+    .slider-group input[type="range"] {
+      width: 130px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .core-readout {
+      font-weight: 600;
+      color: var(--fg);
+      min-width: 56px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .filter-btn {
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-single { background: var(--single); }
+    .dot-hybrid { background: var(--hybrid); }
+    .dot-multi  { background: var(--multi); }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.3rem 0.4rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--fg);
+      text-align: left;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .row-item:hover {
+      background: color-mix(in srgb, var(--secondary) 60%, transparent);
+    }
+
+    .row-item.selected {
+      background: var(--secondary);
+    }
+
+    .label-col {
+      width: 210px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .app-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-item.selected .app-name {
+      font-weight: 650;
+    }
+
+    .ai-badge {
+      flex-shrink: 0;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      background: color-mix(in srgb, var(--ai) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ai) 55%, transparent);
+      color: var(--fg);
+    }
+
+    .track {
+      flex: 1;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ceiling-zone {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: color-mix(in srgb, var(--secondary) 75%, transparent);
+      transition: width 180ms ease;
+    }
+
+    .bar-fill {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 0;
+      border-radius: 0 3px 3px 0;
+      transition: width 180ms ease;
+    }
+
+    .bar-single { background: color-mix(in srgb, var(--single) 80%, transparent); border: 1px solid var(--single); }
+    .bar-hybrid { background: color-mix(in srgb, var(--hybrid) 80%, transparent); border: 1px solid var(--hybrid); }
+    .bar-multi  { background: color-mix(in srgb, var(--multi) 80%, transparent); border: 1px solid var(--multi); }
+
+    .ceiling-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-right: 1.5px dashed color-mix(in srgb, var(--muted) 75%, transparent);
+      pointer-events: none;
+      transition: left 180ms ease;
+    }
+
+    .speed-val {
+      width: 46px;
+      flex-shrink: 0;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .axis {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+      padding: 0 0.4rem;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .axis-ticks {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .detail {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      min-height: 3rem;
+    }
+
+    .detail strong {
+      color: var(--fg);
+    }
+
+    @media (max-width: 600px) {
+      .label-col { width: 138px; }
+      .ai-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Single-Threaded vs. Multi-Threaded CPU Applications</h1>
+    <p class="subtitle">Slide CPU cores from 1 to 16 to compare theoretical speedup (Amdahl’s Law) across classic and AI/ML/DL workloads.</p>
+
+    <div class="controls">
+      <label class="slider-group">
+        <strong style="color:var(--fg)">CPU Cores</strong>
+        <input id="core-slider" type="range" min="1" max="16" step="1" value="8" aria-label="Number of CPU cores" />
+        <span id="core-readout" class="mono core-readout">8 cores</span>
+      </label>
+
+      <div class="filters" role="group" aria-label="Filter applications">
+        <button data-filter="all" type="button" class="filter-btn active">All</button>
+        <button data-filter="ai" type="button" class="filter-btn">AI/ML/DL</button>
+        <button data-filter="single" type="button" class="filter-btn">Single</button>
+        <button data-filter="hybrid" type="button" class="filter-btn">Hybrid</button>
+        <button data-filter="multi" type="button" class="filter-btn">Multi</button>
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend">
+        <span><i class="dot dot-single"></i>Single-threaded</span>
+        <span><i class="dot dot-hybrid"></i>Hybrid</span>
+        <span><i class="dot dot-multi"></i>Multi-threaded</span>
+      </div>
+      <span id="ceiling-label" class="mono">Speedup vs 1 core (ideal 8×)</span>
+    </div>
+
+    <div id="chart-rows" class="rows"></div>
+
+    <div class="axis mono">
+      <div class="label-col"></div>
+      <div class="axis-ticks">
+        <span>0×</span>
+        <span>4×</span>
+        <span>8×</span>
+        <span>12×</span>
+        <span>16×</span>
+      </div>
+      <div class="speed-val" style="font-weight:400">Speed</div>
+    </div>
+
+    <div id="detail-box" class="detail">
+      Click or hover any application to inspect how it uses CPU threads.
+    </div>
+  </main>
+
+  <script>
+    const MAX_CORES = 16;
+
+    const APPS = [
+      {
+        id: 'py-agents',
+        name: 'Python ML & Agents',
+        tag: 'AI/ML',
+        isAI: true,
+        category: 'single',
+        parallelFrac: 0.08,
+        threads: '1 main thread',
+        why: 'Python agent loops, Pandas data prep, and glue code are constrained by the GIL on 1 core unless work is pushed into C/C++ libraries or worker processes.'
+      },
+      {
+        id: 'retro-cad',
+        name: 'Retro Games & CAD',
+        tag: '',
+        isAI: false,
+        category: 'single',
+        parallelFrac: 0.20,
+        threads: '1–2 threads',
+        why: 'Deterministic game loops, emulators, and sequential CAD feature rebuilds depend on strict step-by-step order and favor high single-core clock speed.'
+      },
+      {
+        id: 'browser',
+        name: 'Web Browsers',
+        tag: '',
+        isAI: false,
+        category: 'hybrid',
+        parallelFrac: 0.60,
+        threads: '1+ per tab',
+        why: 'Browsers run separate tabs and compositor tasks across cores, while JavaScript execution inside any individual tab remains single-threaded.'
+      },
+      {
+        id: 'dl-loader',
+        name: 'DL DataLoader & Prep',
+        tag: 'DL',
+        isAI: true,
+        category: 'hybrid',
+        parallelFrac: 0.70,
+        threads: '4–8 workers',
+        why: 'PyTorch/TF DataLoader workers decode, resize, and augment batches across CPU cores to feed models, but IPC and batch collation limit gains past ~6–8 cores.'
+      },
+      {
+        id: 'aaa',
+        name: 'Modern AAA Games',
+        tag: '',
+        isAI: false,
+        category: 'hybrid',
+        parallelFrac: 0.72,
+        threads: '4–8 threads',
+        why: 'Physics, AI pathfinding, audio, and asset streaming use worker threads, while the main game/render draw-call thread bottlenecks higher core counts.'
+      },
+      {
+        id: 'llm-decode',
+        name: 'CPU LLM Decode',
+        tag: 'DL',
+        isAI: true,
+        category: 'hybrid',
+        parallelFrac: 0.78,
+        threads: 'Memory-bound',
+        why: 'Token-by-token generation (llama.cpp / GGUF) spreads matrix-vector ops across threads, but saturates system RAM bandwidth around 6–8 cores.'
+      },
+      {
+        id: 'compiler',
+        name: 'Code Compilers',
+        tag: '',
+        isAI: false,
+        category: 'multi',
+        parallelFrac: 0.89,
+        threads: 'All cores',
+        why: 'Build systems (make -j, Cargo, Bazel) compile source files independently across every CPU core, serializing mostly during the final linking step.'
+      },
+      {
+        id: 'ml-trees',
+        name: 'ML Trees (XGBoost)',
+        tag: 'ML',
+        isAI: true,
+        category: 'multi',
+        parallelFrac: 0.93,
+        threads: 'All cores',
+        why: 'Classical ML (XGBoost, LightGBM, Random Forests) parallelizes decision-tree splits and feature histograms cleanly across all CPU cores via OpenMP.'
+      },
+      {
+        id: 'rag-vector',
+        name: 'Vector Search / RAG',
+        tag: 'AI',
+        isAI: true,
+        category: 'multi',
+        parallelFrac: 0.94,
+        threads: 'All cores',
+        why: 'Embedding distance queries and HNSW/IVF index builds (FAISS, Qdrant) divide millions of vectors across all cores with SIMD vector instructions.'
+      },
+      {
+        id: 'dl-gemm',
+        name: 'DL Training & Prefill',
+        tag: 'DL',
+        isAI: true,
+        category: 'multi',
+        parallelFrac: 0.97,
+        threads: 'All cores',
+        why: 'Compute-bound GEMM matrix math (PyTorch/ONNX oneDNN, CNNs, LLM prompt prefill) tiles tensor blocks to saturate every physical core + AVX-512/AMX.'
+      }
+    ];
+
+    let cores = 8;
+    let activeFilter = 'all';
+    let selectedId = 'llm-decode';
+    let rowRefs = [];
+
+    const sliderEl = document.getElementById('core-slider');
+    const coreReadoutEl = document.getElementById('core-readout');
+    const ceilingLabelEl = document.getElementById('ceiling-label');
+    const chartRowsEl = document.getElementById('chart-rows');
+    const detailBoxEl = document.getElementById('detail-box');
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+
+    const amdahlSpeedup = (p, n) => 1 / ((1 - p) + (p / n));
+
+    function renderDetail() {
+      const app = APPS.find(a => a.id === selectedId) || APPS[0];
+      const speedup = amdahlSpeedup(app.parallelFrac, cores);
+      const efficiency = Math.round((speedup / cores) * 100);
+      const parallelPct = Math.round(app.parallelFrac * 100);
+
+      detailBoxEl.innerHTML =
+        `<strong>${app.name}</strong> ` +
+        `<span class="mono" style="color:var(--fg)">(${app.threads} · ${parallelPct}% parallel · ${efficiency}% of ${cores}c used)</span> — ` +
+        `${app.why}`;
+    }
+
+    function updateSelection() {
+      rowRefs.forEach(({ app, row }) => {
+        const isSelected = app.id === selectedId;
+        row.classList.toggle('selected', isSelected);
+        row.setAttribute('aria-pressed', String(isSelected));
+      });
+      renderDetail();
+    }
+
+    function updateValues() {
+      coreReadoutEl.textContent = `${cores} ${cores === 1 ? 'core' : 'cores'}`;
+      ceilingLabelEl.textContent = `Speedup vs 1 core (ideal ${cores}×)`;
+      const ceilingPct = (cores / MAX_CORES) * 100;
+
+      rowRefs.forEach(({ app, zoneEl, barEl, lineEl, valEl }) => {
+        const speedup = amdahlSpeedup(app.parallelFrac, cores);
+        const widthPct = Math.max(4, (speedup / MAX_CORES) * 100);
+        zoneEl.style.width = `${ceilingPct}%`;
+        barEl.style.width = `${widthPct}%`;
+        lineEl.style.left = `${ceilingPct}%`;
+        valEl.textContent = `${speedup.toFixed(1)}×`;
+      });
+
+      renderDetail();
+    }
+
+    function buildRows() {
+      filterBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+      });
+
+      const visibleApps = activeFilter === 'all'
+        ? APPS
+        : activeFilter === 'ai'
+          ? APPS.filter(a => a.isAI)
+          : APPS.filter(a => a.category === activeFilter);
+
+      if (!visibleApps.some(a => a.id === selectedId) && visibleApps.length > 0) {
+        selectedId = visibleApps[0].id;
+      }
+
+      chartRowsEl.innerHTML = '';
+      rowRefs = visibleApps.map(app => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'row-item';
+
+        const badge = app.tag ? `<span class="ai-badge">${app.tag}</span>` : '';
+        row.innerHTML = `
+          <span class="label-col">
+            <i class="dot dot-${app.category}"></i>
+            <span class="app-name">${app.name}</span>
+            ${badge}
+          </span>
+          <span class="track">
+            <span class="ceiling-zone"></span>
+            <span class="bar-fill bar-${app.category}"></span>
+            <span class="ceiling-line"></span>
+          </span>
+          <span class="speed-val mono"></span>
+        `;
+
+        const zoneEl = row.querySelector('.ceiling-zone');
+        const barEl = row.querySelector('.bar-fill');
+        const lineEl = row.querySelector('.ceiling-line');
+        const valEl = row.querySelector('.speed-val');
+
+        row.addEventListener('click', () => {
+          selectedId = app.id;
+          updateSelection();
+        });
+        row.addEventListener('mouseenter', () => {
+          if (selectedId !== app.id) {
+            selectedId = app.id;
+            updateSelection();
+          }
+        });
+
+        chartRowsEl.appendChild(row);
+        return { app, row, zoneEl, barEl, lineEl, valEl };
+      });
+
+      updateValues();
+      updateSelection();
+    }
+
+    sliderEl.addEventListener('input', (e) => {
+      cores = Number(e.target.value);
+      updateValues();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        buildRows();
+      });
+    });
+
+    buildRows();
+  </script>
+</body>
+</html>
