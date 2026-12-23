@@ -7,13 +7,13 @@
   <style>
     :root {
       --bg: #f1f5f9;
-      --card: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
       --fg: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-fg: #ffffff;
-      --secondary: #f8fafc;
       --single: #f59e0b;
       --hybrid: #8b5cf6;
       --multi: #10b981;
@@ -22,14 +22,14 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b1120;
-        --card: #111827;
+        --bg: #090e1a;
+        --surface: #111827;
+        --surface-2: #172033;
         --fg: #f1f5f9;
         --muted: #94a3b8;
-        --border: #1e293b;
+        --border: #1f2b3f;
         --primary: #3b82f6;
         --primary-fg: #ffffff;
-        --secondary: #172033;
         --single: #fbbf24;
         --hybrid: #a78bfa;
         --multi: #34d399;
@@ -47,52 +47,49 @@
 
     body {
       min-height: 100dvh;
-      padding: clamp(0.6rem, 1.3vw, 1.25rem);
       background: var(--bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: clamp(13.5px, 0.98vw, 16px);
-      line-height: 1.4;
+      font-size: 14px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-      display: flex;
-      flex-direction: column;
     }
 
-    .card {
+    .app {
       width: 100%;
-      flex: 1;
+      min-height: 100dvh;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: clamp(0.6rem, 1.2vh, 1.05rem);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: clamp(0.95rem, 1.7vw, 1.65rem) clamp(1rem, 2.2vw, 2rem);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      gap: 12px;
     }
 
-    /* Header + Controls combined cleanly at top */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    /* Full-width header bar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem 1.25rem;
-      padding-bottom: clamp(0.6rem, 1.1vh, 0.9rem);
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
     }
 
-    h1 {
-      margin: 0 0 0.15rem;
-      font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 1.6vw, 1.45rem);
       font-weight: 750;
       letter-spacing: -0.01em;
     }
 
-    .subtitle {
-      margin: 0;
-      font-size: clamp(0.82rem, 0.95vw, 0.95rem);
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
@@ -100,22 +97,22 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem 1rem;
+      gap: 10px;
     }
 
     .slider-group {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      padding: 0.35rem 0.7rem;
+      gap: 8px;
+      padding: 5px 10px;
       border-radius: 8px;
-      background: var(--secondary);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: clamp(12.5px, 0.9vw, 14px);
+      font-size: 12.5px;
     }
 
     .slider-group input[type="range"] {
-      width: clamp(120px, 14vw, 220px);
+      width: clamp(115px, 12vw, 190px);
       accent-color: var(--primary);
       cursor: pointer;
     }
@@ -127,55 +124,86 @@
 
     .core-readout {
       font-weight: 700;
-      color: var(--fg);
-      min-width: 64px;
+      min-width: 58px;
       text-align: right;
     }
 
     .filters {
-      display: flex;
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
 
     .filter-btn {
-      padding: 0.4rem 0.75rem;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--fg);
-      font-size: clamp(12px, 0.9vw, 13.5px);
+      font-size: 12.5px;
       font-weight: 550;
       cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
     }
 
     .filter-btn.active {
       background: var(--primary);
       color: var(--primary-fg);
-      border-color: var(--primary);
     }
 
-    /* Legend bar */
+    /* Full-screen 2-column workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .chart-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .legend-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem 1rem;
-      font-size: clamp(12px, 0.9vw, 13.5px);
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
       color: var(--muted);
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 14px;
     }
 
     .legend span {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 6px;
     }
 
     .dot {
@@ -189,58 +217,44 @@
     .dot-hybrid { background: var(--hybrid); }
     .dot-multi  { background: var(--multi); }
 
-    /* Full-height chart container */
-    .chart-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.4rem;
-      padding: clamp(0.6rem, 1.1vh, 0.95rem) clamp(0.7rem, 1.3vw, 1.1rem);
-      border-radius: 10px;
-      background: var(--secondary);
-      border: 1px solid var(--border);
-    }
-
     .rows {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-evenly;
-      gap: clamp(4px, 0.7vh, 8px);
+      gap: 5px;
     }
 
     .row-item {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: clamp(0.5rem, 1vw, 0.9rem);
-      padding: clamp(0.28rem, 0.55vh, 0.45rem) 0.5rem;
+      gap: 10px;
+      padding: 5px 8px;
       border: 1px solid transparent;
       border-radius: 7px;
       background: transparent;
       color: var(--fg);
       text-align: left;
       cursor: pointer;
-      font-size: clamp(12.5px, 0.95vw, 14.5px);
+      font-size: 13px;
     }
 
     .row-item:hover {
-      background: color-mix(in srgb, var(--card) 75%, transparent);
+      background: var(--surface-2);
     }
 
     .row-item.selected {
-      background: var(--card);
+      background: var(--surface-2);
       border-color: var(--border);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
     }
 
     .label-col {
-      width: clamp(150px, 21vw, 275px);
+      width: clamp(148px, 18vw, 240px);
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 7px;
       min-width: 0;
     }
 
@@ -258,7 +272,7 @@
       flex-shrink: 0;
       padding: 1px 6px;
       border-radius: 4px;
-      font-size: clamp(11px, 0.8vw, 12px);
+      font-size: 11px;
       font-weight: 600;
       background: color-mix(in srgb, var(--ai) 18%, transparent);
       border: 1px solid color-mix(in srgb, var(--ai) 55%, transparent);
@@ -267,10 +281,10 @@
 
     .track {
       flex: 1;
-      height: clamp(20px, 2.9vh, 30px);
+      height: clamp(20px, 2.7vh, 28px);
       border-radius: 5px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--surface-2);
       position: relative;
       overflow: hidden;
     }
@@ -278,7 +292,7 @@
     .ceiling-zone {
       position: absolute;
       inset: 0 auto 0 0;
-      background: color-mix(in srgb, var(--secondary) 90%, transparent);
+      background: color-mix(in srgb, var(--primary) 7%, transparent);
       transition: width 180ms ease;
     }
 
@@ -305,31 +319,24 @@
     }
 
     .val-col {
-      width: clamp(54px, 9vw, 120px);
+      width: 96px;
       flex-shrink: 0;
-      text-align: right;
       display: flex;
       justify-content: flex-end;
       align-items: baseline;
-      gap: 0.45rem;
+      gap: 5px;
     }
 
-    .speed-val {
-      font-weight: 700;
-    }
-
-    .eff-val {
-      font-size: 0.85em;
-      color: var(--muted);
-    }
+    .speed-val { font-weight: 700; }
+    .eff-val { font-size: 11.5px; color: var(--muted); }
 
     .axis {
       display: flex;
       align-items: center;
-      gap: clamp(0.5rem, 1vw, 0.9rem);
-      padding: 0.2rem 0.5rem 0;
+      gap: 10px;
+      padding: 6px 8px 0;
       border-top: 1px solid var(--border);
-      font-size: clamp(11.5px, 0.85vw, 13px);
+      font-size: 12px;
       color: var(--muted);
     }
 
@@ -339,85 +346,123 @@
       justify-content: space-between;
     }
 
-    /* Bottom detail + live KPI summary */
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(120px, 0.55fr));
-      gap: clamp(0.55rem, 1vw, 0.9rem);
-      align-items: stretch;
-    }
-
     .detail {
-      padding: clamp(0.65rem, 1.2vh, 0.95rem) clamp(0.85rem, 1.3vw, 1.15rem);
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--primary) 7%, var(--secondary));
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
       border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
-      font-size: clamp(12.5px, 0.94vw, 14.5px);
+      font-size: 13px;
       color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.2rem;
     }
 
-    .detail strong {
-      color: var(--fg);
+    .detail strong { color: var(--fg); }
+
+    /* KPI Strip under chart */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .kpi {
-      padding: clamp(0.6rem, 1.1vh, 0.85rem) clamp(0.75rem, 1.1vw, 1rem);
-      border-radius: 10px;
-      background: var(--secondary);
+    .kpi-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
     .kpi-label {
-      font-size: clamp(11.5px, 0.85vw, 12.5px);
+      font-size: 12px;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 6px;
     }
 
     .kpi-val {
-      font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+      font-size: 1.25rem;
       font-weight: 750;
-      margin-top: 0.15rem;
+      margin-top: 2px;
     }
 
     .kpi-sub {
-      font-size: clamp(11px, 0.82vw, 12px);
+      font-size: 11.5px;
       color: var(--muted);
     }
 
-    @media (max-width: 900px) {
-      .bottom-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-      .detail {
-        grid-column: 1 / -1;
-      }
-      .eff-val { display: none; }
-      .val-col { width: 52px; }
+    /* Right-side Guide Panels */
+    .guide-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    @media (max-width: 600px) {
-      .label-col { width: 138px; }
-      .ai-badge { display: none; }
-      .bottom-grid { grid-template-columns: 1fr; }
+    .guide-panel h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .bucket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-evenly;
+    }
+
+    .bucket-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .bucket-item:hover {
+      border-color: var(--primary);
+    }
+
+    .bucket-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    @media (max-width: 1060px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 10px; }
+      .label-col { width: 132px; }
+      .ai-badge, .eff-val { display: none; }
+      .val-col { width: 46px; }
+      .kpi-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <!-- Top Header & Controls -->
-    <header class="topbar">
+  <div class="app">
+    <!-- Full-Width Header & Controls -->
+    <header class="panel topbar">
       <div>
         <h1>Single-Threaded vs. Multi-Threaded CPU Applications</h1>
-        <p class="subtitle">Slide CPU cores (1–16) to compare theoretical speedup (Amdahl’s Law) across AI, ML, Deep Learning, and classic workloads.</p>
+        <p>Drag the CPU Cores slider (1–16) to see how traditional and AI / ML / DL workloads scale (dashed line = ideal N× ceiling).</p>
       </div>
 
       <div class="controls">
@@ -437,58 +482,102 @@
       </div>
     </header>
 
-    <!-- Legend -->
-    <div class="legend-bar">
-      <div class="legend">
-        <span><i class="dot dot-single"></i>Single-threaded (serial bottleneck)</span>
-        <span><i class="dot dot-hybrid"></i>Hybrid (4–8 threads / RAM-bound)</span>
-        <span><i class="dot dot-multi"></i>Multi-threaded (scales across all cores)</span>
+    <!-- Full-Screen 2-Column Workspace -->
+    <div class="workspace">
+      <!-- LEFT COLUMN: Interactive Speedup Chart + KPIs -->
+      <div class="left-col">
+        <section class="panel chart-panel">
+          <div class="legend-bar">
+            <div class="legend">
+              <span><i class="dot dot-single"></i>Single-threaded</span>
+              <span><i class="dot dot-hybrid"></i>Hybrid</span>
+              <span><i class="dot dot-multi"></i>Multi-threaded</span>
+            </div>
+            <span id="ceiling-label" class="mono">Speedup vs 1 core (ideal 8×)</span>
+          </div>
+
+          <div id="chart-rows" class="rows"></div>
+
+          <div class="axis mono">
+            <div class="label-col">Application</div>
+            <div class="axis-ticks">
+              <span>0×</span>
+              <span>4×</span>
+              <span>8×</span>
+              <span>12×</span>
+              <span>16×</span>
+            </div>
+            <div class="val-col" style="font-weight:400">Speed / Eff</div>
+          </div>
+
+          <div id="detail-box" class="detail">
+            Click or hover any application to inspect its threading model and CPU core utilization.
+          </div>
+        </section>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><i class="dot dot-single"></i>Single-Threaded Avg</div>
+            <div id="kpi-single" class="kpi-val mono">1.1×</div>
+            <div id="kpi-single-sub" class="kpi-sub mono">14% of 8 cores used</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><i class="dot dot-hybrid"></i>Hybrid Avg</div>
+            <div id="kpi-hybrid" class="kpi-val mono">2.6×</div>
+            <div id="kpi-hybrid-sub" class="kpi-sub mono">33% of 8 cores used</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><i class="dot dot-multi"></i>Multi-Threaded Avg</div>
+            <div id="kpi-multi" class="kpi-val mono">5.7×</div>
+            <div id="kpi-multi-sub" class="kpi-sub mono">71% of 8 cores used</div>
+          </div>
+        </section>
       </div>
-      <span id="ceiling-label" class="mono">Speedup vs 1 core (ideal 8×)</span>
+
+      <!-- RIGHT COLUMN: How to Read This + Why AI/ML/DL Spans All Three Buckets -->
+      <aside class="right-col">
+        <section class="panel guide-panel">
+          <h2>How to Read This</h2>
+          <div class="bucket-list">
+            <button type="button" class="bucket-item" data-jump="single">
+              <div class="bucket-head"><i class="dot dot-single"></i>Single-Threaded Apps</div>
+              Scripts, classic/sim games, and interactive CAD stay nearly flat past 1–2 cores because each step depends on the previous result—so higher <strong>single-core speed (clock + IPC)</strong> matters far more than core count.
+            </button>
+
+            <button type="button" class="bucket-item" data-jump="hybrid">
+              <div class="bucket-head"><i class="dot dot-hybrid"></i>Hybrid Apps</div>
+              Browsers and modern games split background work (tabs, physics, audio) across several threads, hitting a sweet spot around <strong>4–8 cores</strong> before a main coordination thread bottlenecks further gains.
+            </button>
+
+            <button type="button" class="bucket-item" data-jump="multi">
+              <div class="bucket-head"><i class="dot dot-multi"></i>Multi-Threaded Apps</div>
+              Compilers, video encoding, 3D rendering, and CPU AI/ML divide work into independent chunks and keep scaling cleanly across <strong>8–16+ cores</strong>.
+            </button>
+          </div>
+        </section>
+
+        <section class="panel guide-panel">
+          <h2>Why AI / ML / DL Spans All Three Buckets</h2>
+          <div class="bucket-list">
+            <button type="button" class="bucket-item" data-jump="ai" data-select="py-agents">
+              <div class="bucket-head"><i class="dot dot-single"></i>Single-Threaded (Python ML &amp; Agents)</div>
+              Orchestration loops, prompt/JSON parsing, and standard Pandas preprocessing run inside <strong>Python's GIL on 1 core</strong> unless delegated to native C/C++/Rust backends or multiprocessing.
+            </button>
+
+            <button type="button" class="bucket-item" data-jump="ai" data-select="llm-decode">
+              <div class="bucket-head"><i class="dot dot-hybrid"></i>Hybrid (DL DataLoader &amp; CPU LLM Decode)</div>
+              Data loaders scale up to ~4–8 workers before IPC/disk overhead kicks in; <strong>LLM token generation (llama.cpp decode)</strong> parallelizes math across cores but hits the <strong>system RAM bandwidth wall</strong> around 6–8 cores.
+            </button>
+
+            <button type="button" class="bucket-item" data-jump="ai" data-select="dl-gemm">
+              <div class="bucket-head"><i class="dot dot-multi"></i>Multi-Threaded (XGBoost, Vector/RAG, DL Prefill)</div>
+              Histogram tree splits, FAISS/HNSW embedding searches, and compute-bound matrix multiplications (GEMM/oneDNN) divide cleanly across <strong>every available core</strong>.
+            </button>
+          </div>
+        </section>
+      </aside>
     </div>
-
-    <!-- Full-Window Chart -->
-    <section class="chart-wrap">
-      <div id="chart-rows" class="rows"></div>
-
-      <div class="axis mono">
-        <div class="label-col">Application</div>
-        <div class="axis-ticks">
-          <span>0×</span>
-          <span>4×</span>
-          <span>8×</span>
-          <span>12×</span>
-          <span>16×</span>
-        </div>
-        <div class="val-col" style="font-weight:400">Speed / Eff</div>
-      </div>
-    </section>
-
-    <!-- Bottom Detail & Live Category KPIs -->
-    <section class="bottom-grid">
-      <div id="detail-box" class="detail">
-        Click or hover any application to inspect how it uses CPU threads.
-      </div>
-
-      <div class="kpi">
-        <div class="kpi-label"><i class="dot dot-single"></i>Single-Threaded Avg</div>
-        <div id="kpi-single" class="kpi-val mono">1.1×</div>
-        <div id="kpi-single-sub" class="kpi-sub mono">14% of 8 cores used</div>
-      </div>
-
-      <div class="kpi">
-        <div class="kpi-label"><i class="dot dot-hybrid"></i>Hybrid Avg</div>
-        <div id="kpi-hybrid" class="kpi-val mono">2.6×</div>
-        <div id="kpi-hybrid-sub" class="kpi-sub mono">33% of 8 cores used</div>
-      </div>
-
-      <div class="kpi">
-        <div class="kpi-label"><i class="dot dot-multi"></i>Multi-Threaded Avg</div>
-        <div id="kpi-multi" class="kpi-val mono">5.7×</div>
-        <div id="kpi-multi-sub" class="kpi-sub mono">71% of 8 cores used</div>
-      </div>
-    </section>
-  </main>
+  </div>
 
   <script>
     const MAX_CORES = 16;
@@ -607,6 +696,7 @@
     const chartRowsEl = document.getElementById('chart-rows');
     const detailBoxEl = document.getElementById('detail-box');
     const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const bucketBtns = Array.from(document.querySelectorAll('.bucket-item'));
 
     const amdahlSpeedup = (p, n) => 1 / ((1 - p) + (p / n));
 
@@ -627,8 +717,9 @@
       const parallelPct = Math.round(app.parallelFrac * 100);
 
       detailBoxEl.innerHTML =
-        `<div><strong>${app.name}</strong> <span class="mono" style="color:var(--fg)">(${app.threads} · ${parallelPct}% parallel · ${efficiency}% of ${cores}c used)</span></div>` +
-        `<div>${app.why}</div>`;
+        `<strong>${app.name}</strong> ` +
+        `<span class="mono" style="color:var(--fg)">(${app.threads} · ${parallelPct}% parallel · ${efficiency}% of ${cores}c used)</span> — ` +
+        `${app.why}`;
     }
 
     function updateSelection() {
@@ -732,6 +823,14 @@
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         activeFilter = btn.dataset.filter;
+        buildRows();
+      });
+    });
+
+    bucketBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.jump;
+        if (btn.dataset.select) selectedId = btn.dataset.select;
         buildRows();
       });
     });
