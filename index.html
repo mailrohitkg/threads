@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Single-Threaded vs. Multithreaded CPU Core</title>
+  <title>Single-Threaded vs. Multi-Threaded CPU Applications (AI / ML / DL)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -14,10 +14,10 @@
       --primary: #2563eb;
       --primary-fg: #ffffff;
       --secondary: #f8fafc;
-      --thread-a: #2563eb;
-      --thread-b: #10b981;
-      --good: #059669;
-      --warn: #d97706;
+      --single: #f59e0b;
+      --hybrid: #8b5cf6;
+      --multi: #10b981;
+      --ai: #06b6d4;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -30,10 +30,10 @@
         --primary: #3b82f6;
         --primary-fg: #ffffff;
         --secondary: #172033;
-        --thread-a: #60a5fa;
-        --thread-b: #34d399;
-        --good: #34d399;
-        --warn: #fbbf24;
+        --single: #fbbf24;
+        --hybrid: #a78bfa;
+        --multi: #34d399;
+        --ai: #22d3ee;
       }
     }
 
@@ -47,12 +47,12 @@
 
     body {
       min-height: 100dvh;
-      padding: clamp(0.65rem, 1.4vw, 1.25rem);
+      padding: clamp(0.6rem, 1.3vw, 1.25rem);
       background: var(--bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: clamp(14px, 1vw, 16px);
-      line-height: 1.45;
+      font-size: clamp(13.5px, 0.98vw, 16px);
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
       display: flex;
       flex-direction: column;
@@ -64,34 +64,35 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: clamp(0.65rem, 1.3vh, 1.15rem);
+      gap: clamp(0.6rem, 1.2vh, 1.05rem);
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: clamp(1rem, 1.8vw, 1.75rem) clamp(1rem, 2.2vw, 2rem);
+      padding: clamp(0.95rem, 1.7vw, 1.65rem) clamp(1rem, 2.2vw, 2rem);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
     }
 
-    .header-block {
+    /* Header + Controls combined cleanly at top */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem 1.25rem;
-      padding-bottom: clamp(0.65rem, 1.2vh, 1rem);
+      padding-bottom: clamp(0.6rem, 1.1vh, 0.9rem);
       border-bottom: 1px solid var(--border);
     }
 
     h1 {
-      margin: 0 0 0.2rem;
-      font-size: clamp(1.2rem, 1.85vw, 1.65rem);
+      margin: 0 0 0.15rem;
+      font-size: clamp(1.15rem, 1.8vw, 1.6rem);
       font-weight: 750;
       letter-spacing: -0.01em;
     }
 
     .subtitle {
       margin: 0;
-      font-size: clamp(0.84rem, 0.98vw, 0.96rem);
+      font-size: clamp(0.82rem, 0.95vw, 0.95rem);
       color: var(--muted);
     }
 
@@ -99,80 +100,24 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.75rem 1rem;
     }
 
-    .btn-group {
+    .slider-group {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-    }
-
-    button.ctrl {
-      padding: 0.45rem 0.85rem;
-      border-radius: 7px;
-      border: 1px solid var(--border);
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
       background: var(--secondary);
-      color: var(--fg);
+      border: 1px solid var(--border);
       font-size: clamp(12.5px, 0.9vw, 14px);
-      font-weight: 550;
+    }
+
+    .slider-group input[type="range"] {
+      width: clamp(120px, 14vw, 220px);
+      accent-color: var(--primary);
       cursor: pointer;
-    }
-
-    button.ctrl.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border-color: var(--primary);
-    }
-
-    .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem 1rem;
-      font-size: clamp(12.5px, 0.92vw, 14px);
-      color: var(--muted);
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.1rem;
-    }
-
-    .legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .swatch {
-      width: 15px;
-      height: 15px;
-      border-radius: 3px;
-      display: inline-block;
-    }
-
-    .swatch-a {
-      background: color-mix(in srgb, var(--thread-a) 28%, transparent);
-      border: 1.5px solid var(--thread-a);
-    }
-
-    .swatch-b {
-      background: color-mix(in srgb, var(--thread-b) 28%, transparent);
-      border: 1.5px solid var(--thread-b);
-    }
-
-    .swatch-s {
-      background: repeating-linear-gradient(
-        -45deg,
-        color-mix(in srgb, var(--muted) 20%, transparent),
-        color-mix(in srgb, var(--muted) 20%, transparent) 2px,
-        transparent 2px,
-        transparent 4px
-      );
-      border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent);
     }
 
     .mono {
@@ -180,561 +125,618 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .lanes {
+    .core-readout {
+      font-weight: 700;
+      color: var(--fg);
+      min-width: 64px;
+      text-align: right;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 0.75rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--fg);
+      font-size: clamp(12px, 0.9vw, 13.5px);
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Legend bar */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      font-size: clamp(12px, 0.9vw, 13.5px);
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-single { background: var(--single); }
+    .dot-hybrid { background: var(--hybrid); }
+    .dot-multi  { background: var(--multi); }
+
+    /* Full-height chart container */
+    .chart-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: clamp(0.6rem, 1.1vh, 0.95rem) clamp(0.7rem, 1.3vw, 1.1rem);
+      border-radius: 10px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+    }
+
+    .rows {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-evenly;
-      gap: clamp(0.6rem, 1.2vh, 1rem);
+      gap: clamp(4px, 0.7vh, 8px);
     }
 
-    .lane {
-      padding: clamp(0.7rem, 1.35vh, 1.1rem) clamp(0.85rem, 1.4vw, 1.25rem);
-      border-radius: 10px;
-      background: var(--secondary);
-      border: 1px solid var(--border);
-    }
-
-    .lane-head {
+    .row-item {
+      width: 100%;
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.4rem;
-      margin-bottom: clamp(0.45rem, 0.85vh, 0.7rem);
-      font-size: clamp(13px, 1vw, 15px);
+      align-items: center;
+      gap: clamp(0.5rem, 1vw, 0.9rem);
+      padding: clamp(0.28rem, 0.55vh, 0.45rem) 0.5rem;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--fg);
+      text-align: left;
+      cursor: pointer;
+      font-size: clamp(12.5px, 0.95vw, 14.5px);
     }
 
-    .lane-title {
+    .row-item:hover {
+      background: color-mix(in srgb, var(--card) 75%, transparent);
+    }
+
+    .row-item.selected {
+      background: var(--card);
+      border-color: var(--border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .label-col {
+      width: clamp(150px, 21vw, 275px);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .app-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-item.selected .app-name {
       font-weight: 700;
     }
 
-    .lane-sub {
-      font-weight: 400;
-      color: var(--muted);
-      font-size: clamp(12px, 0.9vw, 13.5px);
+    .ai-badge {
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: clamp(11px, 0.8vw, 12px);
+      font-weight: 600;
+      background: color-mix(in srgb, var(--ai) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ai) 55%, transparent);
+      color: var(--fg);
     }
 
-    .lane-stat {
-      font-size: clamp(12px, 0.9vw, 13.5px);
+    .track {
+      flex: 1;
+      height: clamp(20px, 2.9vh, 30px);
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ceiling-zone {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: color-mix(in srgb, var(--secondary) 90%, transparent);
+      transition: width 180ms ease;
+    }
+
+    .bar-fill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      border-radius: 0 4px 4px 0;
+      transition: width 180ms ease;
+    }
+
+    .bar-single { background: color-mix(in srgb, var(--single) 82%, transparent); border: 1px solid var(--single); }
+    .bar-hybrid { background: color-mix(in srgb, var(--hybrid) 82%, transparent); border: 1px solid var(--hybrid); }
+    .bar-multi  { background: color-mix(in srgb, var(--multi) 82%, transparent); border: 1px solid var(--multi); }
+
+    .ceiling-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-right: 1.5px dashed color-mix(in srgb, var(--muted) 75%, transparent);
+      pointer-events: none;
+      transition: left 180ms ease;
+    }
+
+    .val-col {
+      width: clamp(54px, 9vw, 120px);
+      flex-shrink: 0;
+      text-align: right;
+      display: flex;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+
+    .speed-val {
+      font-weight: 700;
+    }
+
+    .eff-val {
+      font-size: 0.85em;
       color: var(--muted);
     }
 
-    .badge-win {
-      display: inline-block;
-      margin-left: 0.45rem;
-      padding: 0.1rem 0.55rem;
-      border-radius: 999px;
+    .axis {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 1vw, 0.9rem);
+      padding: 0.2rem 0.5rem 0;
+      border-top: 1px solid var(--border);
       font-size: clamp(11.5px, 0.85vw, 13px);
-      font-weight: 650;
-      color: var(--good);
-      background: color-mix(in srgb, var(--good) 15%, transparent);
-      border: 1px solid color-mix(in srgb, var(--good) 45%, transparent);
+      color: var(--muted);
     }
 
-    .cycle-grid {
+    .axis-ticks {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Bottom detail + live KPI summary */
+    .bottom-grid {
       display: grid;
-      grid-template-columns: repeat(16, minmax(0, 1fr));
-      gap: clamp(3px, 0.45vw, 7px);
+      grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(120px, 0.55fr));
+      gap: clamp(0.55rem, 1vw, 0.9rem);
+      align-items: stretch;
     }
 
-    .cycle-stack {
+    .detail {
+      padding: clamp(0.65rem, 1.2vh, 0.95rem) clamp(0.85rem, 1.3vw, 1.15rem);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary) 7%, var(--secondary));
+      border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
+      font-size: clamp(12.5px, 0.94vw, 14.5px);
+      color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: clamp(3px, 0.5vh, 6px);
-    }
-
-    .cell {
-      height: clamp(36px, 6.2vh, 62px);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
       justify-content: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: clamp(12px, 1.1vw, 16px);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 120ms ease;
+      gap: 0.2rem;
     }
 
-    .cell.compact {
-      height: clamp(24px, 3.6vh, 40px);
-      font-size: clamp(11.5px, 0.95vw, 14px);
-    }
-
-    .slot-a {
-      background: color-mix(in srgb, var(--thread-a) 25%, transparent);
-      border: 1.5px solid var(--thread-a);
+    .detail strong {
       color: var(--fg);
     }
 
-    .slot-b {
-      background: color-mix(in srgb, var(--thread-b) 25%, transparent);
-      border: 1.5px solid var(--thread-b);
-      color: var(--fg);
-    }
-
-    .slot-s {
-      background: repeating-linear-gradient(
-        -45deg,
-        color-mix(in srgb, var(--muted) 14%, transparent),
-        color-mix(in srgb, var(--muted) 14%, transparent) 4px,
-        transparent 4px,
-        transparent 8px
-      );
-      border: 1.5px dashed color-mix(in srgb, var(--muted) 50%, transparent);
-      color: var(--muted);
-    }
-
-    .slot-empty {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: transparent;
-    }
-
-    .slot-done {
-      background: color-mix(in srgb, var(--good) 6%, transparent);
-      border: 1px dashed color-mix(in srgb, var(--good) 35%, transparent);
-      color: transparent;
-    }
-
-    .slot-current {
-      box-shadow: 0 0 0 2.5px var(--primary);
-      transform: scale(1.05);
-      z-index: 2;
-    }
-
-    .insight {
-      padding: clamp(0.7rem, 1.25vh, 1rem) clamp(0.9rem, 1.4vw, 1.25rem);
+    .kpi {
+      padding: clamp(0.6rem, 1.1vh, 0.85rem) clamp(0.75rem, 1.1vw, 1rem);
       border-radius: 10px;
-      background: color-mix(in srgb, var(--primary) 8%, var(--secondary));
-      border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border));
-      font-size: clamp(13px, 1vw, 15px);
-      color: var(--fg);
-      min-height: 3rem;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .kpi-label {
+      font-size: clamp(11.5px, 0.85vw, 12.5px);
+      color: var(--muted);
       display: flex;
       align-items: center;
+      gap: 0.35rem;
     }
 
-    .scorecards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(0.65rem, 1.2vw, 1.1rem);
-    }
-
-    .scorecard {
-      padding: clamp(0.75rem, 1.35vh, 1.1rem) clamp(0.9rem, 1.4vw, 1.25rem);
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--secondary);
-    }
-
-    .scorecard.highlight {
-      border-color: color-mix(in srgb, var(--good) 55%, transparent);
-      background: color-mix(in srgb, var(--good) 8%, var(--secondary));
-    }
-
-    .sc-label {
-      font-size: clamp(12px, 0.9vw, 13.5px);
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-    }
-
-    .sc-val {
-      font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+    .kpi-val {
+      font-size: clamp(1.05rem, 1.4vw, 1.35rem);
       font-weight: 750;
+      margin-top: 0.15rem;
     }
 
-    .sc-note {
-      font-size: clamp(12px, 0.88vw, 13.5px);
+    .kpi-sub {
+      font-size: clamp(11px, 0.82vw, 12px);
       color: var(--muted);
-      margin-top: 0.2rem;
     }
 
-    .good { color: var(--good); }
-    .warn { color: var(--warn); }
+    @media (max-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .detail {
+        grid-column: 1 / -1;
+      }
+      .eff-val { display: none; }
+      .val-col { width: 52px; }
+    }
 
-    @media (max-width: 720px) {
-      .cycle-grid { gap: 2px; }
-      .scorecards { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .label-col { width: 138px; }
+      .ai-badge { display: none; }
+      .bottom-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="header-block">
+    <!-- Top Header & Controls -->
+    <header class="topbar">
       <div>
-        <h1>Why Multithreaded CPU Cores Outperform Single-Threaded Cores</h1>
-        <p class="subtitle">
-          Watch how a <strong>single-threaded core</strong> wastes cycles waiting on memory, while a
-          <strong>multithreaded core (SMT / Hyper-Threading)</strong> fills idle gaps with Thread B—and
-          <strong>multi-core</strong> runs both in true parallel.
-        </p>
+        <h1>Single-Threaded vs. Multi-Threaded CPU Applications</h1>
+        <p class="subtitle">Slide CPU cores (1–16) to compare theoretical speedup (Amdahl’s Law) across AI, ML, Deep Learning, and classic workloads.</p>
       </div>
 
       <div class="controls">
-        <div class="btn-group">
-          <button id="btn-play" type="button" class="ctrl active">Pause</button>
-          <button id="btn-step" type="button" class="ctrl">Step</button>
-          <button id="btn-reset" type="button" class="ctrl">Reset</button>
-        </div>
-        <div class="btn-group" role="group" aria-label="Workload type">
-          <button id="wl-memory" type="button" class="ctrl active">Memory-Heavy (Cache Misses)</button>
-          <button id="wl-compute" type="button" class="ctrl">CPU-Bound (Pure Math)</button>
+        <label class="slider-group">
+          <strong>CPU Cores</strong>
+          <input id="core-slider" type="range" min="1" max="16" step="1" value="8" aria-label="Number of CPU cores" />
+          <span id="core-readout" class="mono core-readout">8 cores</span>
+        </label>
+
+        <div class="filters" role="group" aria-label="Filter applications">
+          <button data-filter="all" type="button" class="filter-btn active">All</button>
+          <button data-filter="ai" type="button" class="filter-btn">AI/ML/DL</button>
+          <button data-filter="single" type="button" class="filter-btn">Single</button>
+          <button data-filter="hybrid" type="button" class="filter-btn">Hybrid</button>
+          <button data-filter="multi" type="button" class="filter-btn">Multi</button>
         </div>
       </div>
-    </div>
+    </header>
 
+    <!-- Legend -->
     <div class="legend-bar">
       <div class="legend">
-        <span><i class="swatch swatch-a"></i>Thread A</span>
-        <span><i class="swatch swatch-b"></i>Thread B</span>
-        <span><i class="swatch swatch-s"></i>Stall / Wasted Cycle</span>
+        <span><i class="dot dot-single"></i>Single-threaded (serial bottleneck)</span>
+        <span><i class="dot dot-hybrid"></i>Hybrid (4–8 threads / RAM-bound)</span>
+        <span><i class="dot dot-multi"></i>Multi-threaded (scales across all cores)</span>
       </div>
-      <div class="mono" style="color:var(--fg);font-weight:700">
-        Clock Cycle: <span id="cycle-num">0</span> / 16
-      </div>
+      <span id="ceiling-label" class="mono">Speedup vs 1 core (ideal 8×)</span>
     </div>
 
-    <div class="lanes">
-      <!-- Lane 1: Single-Threaded -->
-      <section class="lane">
-        <div class="lane-head">
-          <div>
-            <span class="lane-title">1. Single-Threaded Core</span>
-            <span class="lane-sub">(1 core, 1 thread — baseline)</span>
-          </div>
-          <div id="stat-single" class="lane-stat mono">0/8 ops</div>
-        </div>
-        <div id="grid-single" class="cycle-grid"></div>
-      </section>
+    <!-- Full-Window Chart -->
+    <section class="chart-wrap">
+      <div id="chart-rows" class="rows"></div>
 
-      <!-- Lane 2: Multithreaded Core (SMT) -->
-      <section class="lane">
-        <div class="lane-head">
-          <div>
-            <span class="lane-title">2. Multithreaded Core (SMT / Hyper-Threading)</span>
-            <span class="lane-sub">(1 core, 2 threads)</span>
-            <span id="badge-smt" class="badge-win" style="display:none"></span>
-          </div>
-          <div id="stat-smt" class="lane-stat mono">0/8 ops</div>
+      <div class="axis mono">
+        <div class="label-col">Application</div>
+        <div class="axis-ticks">
+          <span>0×</span>
+          <span>4×</span>
+          <span>8×</span>
+          <span>12×</span>
+          <span>16×</span>
         </div>
-        <div id="grid-smt" class="cycle-grid"></div>
-      </section>
-
-      <!-- Lane 3: Multi-Core -->
-      <section class="lane">
-        <div class="lane-head">
-          <div>
-            <span class="lane-title">3. Multi-Core CPU</span>
-            <span class="lane-sub">(2 cores, 2 threads in parallel)</span>
-            <span id="badge-multi" class="badge-win" style="display:none"></span>
-          </div>
-          <div id="stat-multi" class="lane-stat mono">0/8 ops</div>
-        </div>
-        <div class="cycle-stack">
-          <div id="grid-multi-0" class="cycle-grid"></div>
-          <div id="grid-multi-1" class="cycle-grid"></div>
-        </div>
-      </section>
-    </div>
-
-    <!-- Live Cycle Explanation -->
-    <div id="insight" class="insight"></div>
-
-    <!-- Bottom Comparison Scorecards -->
-    <div class="scorecards">
-      <div class="scorecard">
-        <div class="sc-label">Single-Threaded (1 Core)</div>
-        <div id="sc-single-val" class="sc-val mono warn">16 cycles</div>
-        <div id="sc-single-note" class="sc-note">50% active · 8 wasted stall cycles</div>
+        <div class="val-col" style="font-weight:400">Speed / Eff</div>
       </div>
-      <div class="scorecard highlight">
-        <div class="sc-label">Multithreaded Core / SMT (1 Core)</div>
-        <div id="sc-smt-val" class="sc-val mono good">10 cycles (1.6× faster)</div>
-        <div id="sc-smt-note" class="sc-note">80% active · 75% fewer stalls on 1 core</div>
+    </section>
+
+    <!-- Bottom Detail & Live Category KPIs -->
+    <section class="bottom-grid">
+      <div id="detail-box" class="detail">
+        Click or hover any application to inspect how it uses CPU threads.
       </div>
-      <div class="scorecard highlight">
-        <div class="sc-label">Multi-Core (2 Cores)</div>
-        <div id="sc-multi-val" class="sc-val mono good">8 cycles (2.0× faster)</div>
-        <div id="sc-multi-note" class="sc-note">True parallel execution across 2 cores</div>
+
+      <div class="kpi">
+        <div class="kpi-label"><i class="dot dot-single"></i>Single-Threaded Avg</div>
+        <div id="kpi-single" class="kpi-val mono">1.1×</div>
+        <div id="kpi-single-sub" class="kpi-sub mono">14% of 8 cores used</div>
       </div>
-    </div>
+
+      <div class="kpi">
+        <div class="kpi-label"><i class="dot dot-hybrid"></i>Hybrid Avg</div>
+        <div id="kpi-hybrid" class="kpi-val mono">2.6×</div>
+        <div id="kpi-hybrid-sub" class="kpi-sub mono">33% of 8 cores used</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label"><i class="dot dot-multi"></i>Multi-Threaded Avg</div>
+        <div id="kpi-multi" class="kpi-val mono">5.7×</div>
+        <div id="kpi-multi-sub" class="kpi-sub mono">71% of 8 cores used</div>
+      </div>
+    </section>
   </main>
 
   <script>
-    const TOTAL_CYCLES = 16;
+    const MAX_CORES = 16;
 
-    const WORKLOADS = {
-      memory: {
-        totalOps: 8,
-        single: ['A','S','S','A','A','S','S','A', 'B','S','S','B','B','S','S','B'],
-        smt:    ['A','B','S','A','B','A','B','S', 'A','B', null,null,null,null,null,null],
-        multi: [
-          ['A','S','S','A','A','S','S','A', null,null,null,null,null,null,null,null],
-          ['B','S','S','B','B','S','S','B', null,null,null,null,null,null,null,null]
-        ],
-        smtSpeedup: '1.6× faster',
-        multiSpeedup: '2.0× faster',
-        summary: {
-          singleVal: '16 cycles (1.0×)',
-          singleNote: '50% core util · 8 wasted stall cycles',
-          smtVal: '10 cycles (1.6× faster)',
-          smtNote: '80% core util · 75% fewer stalls on 1 core',
-          multiVal: '8 cycles (2.0× faster)',
-          multiNote: 'Both threads finish simultaneously on 2 cores'
-        },
-        notes: [
-          'Click Play, Step, or any cycle box to see why multithreaded cores beat single-threaded cores.',
-          'Cycle 1: All three start Thread A; Multi-Core also starts Thread B on Core 2 at the same instant.',
-          'Cycle 2: Thread A stalls waiting on RAM! Single-Thread sits idle, while the Multithreaded Core immediately runs Thread B.',
-          'Cycle 3: Both threads are waiting on RAM at the same time, causing a short shared stall.',
-          'Cycle 4: Thread A data arrives from RAM and resumes execution.',
-          'Cycle 5: Single-Thread stays locked on A; the Multithreaded Core smoothly switches to Thread B with zero OS delay.',
-          'Cycle 6: Single-Thread stalls again on A; the Multithreaded Core keeps its execution units productive.',
-          'Cycle 7: Another wasted cycle for Single-Thread, while the Multithreaded Core executes Thread B.',
-          'Cycle 8: Multi-Core finishes BOTH threads (2.0× faster)! Single-Thread has only just finished Thread A.',
-          'Cycle 9: Single-Thread finally begins Thread B, while the Multithreaded Core finishes Thread A.',
-          'Cycle 10: Multithreaded Core finishes BOTH threads in 10 cycles (1.6× faster, 80% utilization) using just 1 physical core!',
-          'Cycle 11: Single-Thread stalls on Thread B’s memory fetch while both multithreaded CPUs are already done.',
-          'Cycle 12: Single-Thread is still working through Thread B sequentially.',
-          'Cycle 13: Single-Thread executes another Thread B instruction.',
-          'Cycle 14: Another cache miss stalls the single-threaded core.',
-          'Cycle 15: Still waiting on RAM — half of the single-threaded core’s cycles are wasted idle.',
-          'Result: Single-Thread took 16 cycles (50% util) vs. Multithreaded Core’s 10 cycles (80% util, 1.6× faster) and Multi-Core’s 8 cycles (2.0× faster).'
-        ]
+    const APPS = [
+      {
+        id: 'py-agents',
+        name: 'Python ML & Agents',
+        tag: 'AI/ML',
+        isAI: true,
+        category: 'single',
+        parallelFrac: 0.08,
+        threads: '1 main thread',
+        why: 'Python agent loops, Pandas data prep, and glue code are constrained by the GIL on 1 core unless work is pushed into C/C++ libraries or worker processes.'
       },
-      compute: {
-        totalOps: 14,
-        single: ['A','A','A','S','A','A','A','A', 'B','B','B','S','B','B','B','B'],
-        smt:    ['A','B','A','B','A','B','A','B', 'A','B','A','B','A','B', null,null],
-        multi: [
-          ['A','A','A','S','A','A','A','A', null,null,null,null,null,null,null,null],
-          ['B','B','B','S','B','B','B','B', null,null,null,null,null,null,null,null]
-        ],
-        smtSpeedup: '1.14× faster',
-        multiSpeedup: '2.0× faster',
-        summary: {
-          singleVal: '16 cycles (1.0×)',
-          singleNote: '88% core util · 2 pipeline stall cycles',
-          smtVal: '14 cycles (1.14× faster)',
-          smtNote: '100% core util · eliminates every bubble',
-          multiVal: '8 cycles (2.0× faster)',
-          multiNote: 'True 2× speedup — 2 cores never share ALUs'
-        },
-        notes: [
-          'CPU-bound workload (pure math): see how SMT still reaches 100% utilization and Multi-Core doubles speed.',
-          'Cycle 1: 1-core CPUs execute 1 math op per cycle; Multi-Core executes 2 ops simultaneously.',
-          'Cycle 2: Multithreaded Core alternates to Thread B, keeping both threads progressing together.',
-          'Cycle 3: Single-Thread executes Thread A back-to-back.',
-          'Cycle 4: A pipeline dependency stalls Single-Thread; the Multithreaded Core hides it completely by running Thread B!',
-          'Cycle 5: Multithreaded Core sustains 100% core utilization with zero stalls.',
-          'Cycle 6: On pure compute, Multi-Core pulls far ahead because 2 physical cores don’t share execution units.',
-          'Cycle 7: Multi-Core is one cycle from finishing both threads.',
-          'Cycle 8: Multi-Core finishes all 14 ops in 8 cycles (2.0× faster)! Single-Thread only finishes Thread A.',
-          'Cycle 9: Single-Thread starts Thread B; Multithreaded Core keeps interleaving A and B at 100% utilization.',
-          'Cycle 10: Both 1-core models run 1 math op per cycle.',
-          'Cycle 11: Multithreaded Core stays 100% saturated with zero bubbles.',
-          'Cycle 12: Single-Thread hits another brief pipeline stall on Thread B.',
-          'Cycle 13: Multithreaded Core finishes Thread A’s final op.',
-          'Cycle 14: Multithreaded Core finishes in 14 cycles (100% util, 1.14× faster) — still beats Single-Thread even with no RAM stalls!',
-          'Cycle 15: Single-Thread executes its second-to-last instruction.',
-          'Result: Even on CPU-bound math, Multithreaded Core hits 100% utilization (14 vs 16 cycles), while Multi-Core doubles throughput (8 cycles).'
-        ]
+      {
+        id: 'retro-cad',
+        name: 'Retro Games & CAD',
+        tag: '',
+        isAI: false,
+        category: 'single',
+        parallelFrac: 0.20,
+        threads: '1–2 threads',
+        why: 'Deterministic game loops, emulators, and sequential CAD feature rebuilds depend on strict step-by-step order and favor high single-core clock speed.'
+      },
+      {
+        id: 'browser',
+        name: 'Web Browsers',
+        tag: '',
+        isAI: false,
+        category: 'hybrid',
+        parallelFrac: 0.60,
+        threads: '1+ per tab',
+        why: 'Browsers run separate tabs and compositor tasks across cores, while JavaScript execution inside any individual tab remains single-threaded.'
+      },
+      {
+        id: 'dl-loader',
+        name: 'DL DataLoader & Prep',
+        tag: 'DL',
+        isAI: true,
+        category: 'hybrid',
+        parallelFrac: 0.70,
+        threads: '4–8 workers',
+        why: 'PyTorch/TF DataLoader workers decode, resize, and augment batches across CPU cores to feed models, but IPC and batch collation limit gains past ~6–8 cores.'
+      },
+      {
+        id: 'aaa',
+        name: 'Modern AAA Games',
+        tag: '',
+        isAI: false,
+        category: 'hybrid',
+        parallelFrac: 0.72,
+        threads: '4–8 threads',
+        why: 'Physics, AI pathfinding, audio, and asset streaming use worker threads, while the main game/render draw-call thread bottlenecks higher core counts.'
+      },
+      {
+        id: 'llm-decode',
+        name: 'CPU LLM Decode',
+        tag: 'DL',
+        isAI: true,
+        category: 'hybrid',
+        parallelFrac: 0.78,
+        threads: 'Memory-bound',
+        why: 'Token-by-token generation (llama.cpp / GGUF) spreads matrix-vector ops across threads, but saturates system RAM bandwidth around 6–8 cores.'
+      },
+      {
+        id: 'compiler',
+        name: 'Code Compilers',
+        tag: '',
+        isAI: false,
+        category: 'multi',
+        parallelFrac: 0.89,
+        threads: 'All cores',
+        why: 'Build systems (make -j, Cargo, Bazel) compile source files independently across every CPU core, serializing mostly during the final linking step.'
+      },
+      {
+        id: 'ml-trees',
+        name: 'ML Trees (XGBoost)',
+        tag: 'ML',
+        isAI: true,
+        category: 'multi',
+        parallelFrac: 0.93,
+        threads: 'All cores',
+        why: 'Classical ML (XGBoost, LightGBM, Random Forests) parallelizes decision-tree splits and feature histograms cleanly across all CPU cores via OpenMP.'
+      },
+      {
+        id: 'rag-vector',
+        name: 'Vector Search / RAG',
+        tag: 'AI',
+        isAI: true,
+        category: 'multi',
+        parallelFrac: 0.94,
+        threads: 'All cores',
+        why: 'Embedding distance queries and HNSW/IVF index builds (FAISS, Qdrant) divide millions of vectors across all cores with SIMD vector instructions.'
+      },
+      {
+        id: 'dl-gemm',
+        name: 'DL Training & Prefill',
+        tag: 'DL',
+        isAI: true,
+        category: 'multi',
+        parallelFrac: 0.97,
+        threads: 'All cores',
+        why: 'Compute-bound GEMM matrix math (PyTorch/ONNX oneDNN, CNNs, LLM prompt prefill) tiles tensor blocks to saturate every physical core + AVX-512/AMX.'
       }
-    };
+    ];
 
-    let workloadKey = 'memory';
-    let currentCycle = 0;
-    let playing = true;
-    let timer = null;
+    let cores = 8;
+    let activeFilter = 'all';
+    let selectedId = 'llm-decode';
+    let rowRefs = [];
 
-    const btnPlay = document.getElementById('btn-play');
-    const btnStep = document.getElementById('btn-step');
-    const btnReset = document.getElementById('btn-reset');
-    const btnMemory = document.getElementById('wl-memory');
-    const btnCompute = document.getElementById('wl-compute');
-    const cycleNumEl = document.getElementById('cycle-num');
-    const insightEl = document.getElementById('insight');
-    const statSingleEl = document.getElementById('stat-single');
-    const statSmtEl = document.getElementById('stat-smt');
-    const statMultiEl = document.getElementById('stat-multi');
-    const badgeSmtEl = document.getElementById('badge-smt');
-    const badgeMultiEl = document.getElementById('badge-multi');
+    const sliderEl = document.getElementById('core-slider');
+    const coreReadoutEl = document.getElementById('core-readout');
+    const ceilingLabelEl = document.getElementById('ceiling-label');
+    const chartRowsEl = document.getElementById('chart-rows');
+    const detailBoxEl = document.getElementById('detail-box');
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
 
-    const scSingleVal = document.getElementById('sc-single-val');
-    const scSingleNote = document.getElementById('sc-single-note');
-    const scSmtVal = document.getElementById('sc-smt-val');
-    const scSmtNote = document.getElementById('sc-smt-note');
-    const scMultiVal = document.getElementById('sc-multi-val');
-    const scMultiNote = document.getElementById('sc-multi-note');
+    const amdahlSpeedup = (p, n) => 1 / ((1 - p) + (p / n));
 
-    const gridEls = {
-      single: document.getElementById('grid-single'),
-      smt: document.getElementById('grid-smt'),
-      multi0: document.getElementById('grid-multi-0'),
-      multi1: document.getElementById('grid-multi-1')
-    };
-
-    function initGrids() {
-      Object.entries(gridEls).forEach(([key, el]) => {
-        el.innerHTML = '';
-        const compact = key.startsWith('multi');
-        for (let i = 0; i < TOTAL_CYCLES; i++) {
-          const cell = document.createElement('button');
-          cell.type = 'button';
-          cell.className = `cell ${compact ? 'compact' : ''} slot-empty`;
-          cell.setAttribute('aria-label', `Jump to cycle ${i + 1}`);
-          cell.addEventListener('click', () => {
-            stopTimer();
-            currentCycle = i + 1;
-            render();
-          });
-          el.appendChild(cell);
-        }
+    function updateKPIs() {
+      ['single', 'hybrid', 'multi'].forEach(cat => {
+        const list = APPS.filter(a => a.category === cat);
+        const avg = list.reduce((acc, a) => acc + amdahlSpeedup(a.parallelFrac, cores), 0) / list.length;
+        const eff = Math.round((avg / cores) * 100);
+        document.getElementById(`kpi-${cat}`).textContent = `${avg.toFixed(1)}×`;
+        document.getElementById(`kpi-${cat}-sub`).textContent = `${eff}% of ${cores} ${cores === 1 ? 'core' : 'cores'} used`;
       });
     }
 
-    function applyCell(cell, val, revealed, isCurrent) {
-      cell.classList.remove('slot-a', 'slot-b', 'slot-s', 'slot-empty', 'slot-done', 'slot-current');
-      if (!revealed) {
-        cell.classList.add('slot-empty');
-        cell.textContent = '';
-        return;
-      }
-      if (val === 'A') {
-        cell.classList.add('slot-a');
-        cell.textContent = 'A';
-      } else if (val === 'B') {
-        cell.classList.add('slot-b');
-        cell.textContent = 'B';
-      } else if (val === 'S') {
-        cell.classList.add('slot-s');
-        cell.textContent = '·';
-      } else {
-        cell.classList.add('slot-done');
-        cell.textContent = '';
-      }
-      if (isCurrent && val !== null) cell.classList.add('slot-current');
+    function renderDetail() {
+      const app = APPS.find(a => a.id === selectedId) || APPS[0];
+      const speedup = amdahlSpeedup(app.parallelFrac, cores);
+      const efficiency = Math.round((speedup / cores) * 100);
+      const parallelPct = Math.round(app.parallelFrac * 100);
+
+      detailBoxEl.innerHTML =
+        `<div><strong>${app.name}</strong> <span class="mono" style="color:var(--fg)">(${app.threads} · ${parallelPct}% parallel · ${efficiency}% of ${cores}c used)</span></div>` +
+        `<div>${app.why}</div>`;
     }
 
-    function statsFor(arr, cycle) {
-      let ops = 0, stalls = 0, span = 0;
-      for (let i = 0; i < cycle; i++) {
-        const v = arr[i];
-        if (v !== null) {
-          span = i + 1;
-          if (v === 'A' || v === 'B') ops++;
-          else if (v === 'S') stalls++;
-        }
-      }
-      const util = span > 0 ? Math.round((ops / span) * 100) : 0;
-      return { ops, stalls, util };
+    function updateSelection() {
+      rowRefs.forEach(({ app, row }) => {
+        const isSelected = app.id === selectedId;
+        row.classList.toggle('selected', isSelected);
+        row.setAttribute('aria-pressed', String(isSelected));
+      });
+      renderDetail();
     }
 
-    function render() {
-      const wl = WORKLOADS[workloadKey];
-      cycleNumEl.textContent = String(currentCycle);
+    function updateValues() {
+      coreReadoutEl.textContent = `${cores} ${cores === 1 ? 'core' : 'cores'}`;
+      ceilingLabelEl.textContent = `Speedup vs 1 core (ideal ${cores}×)`;
+      const ceilingPct = (cores / MAX_CORES) * 100;
 
-      for (let i = 0; i < TOTAL_CYCLES; i++) {
-        const revealed = i < currentCycle;
-        const isCurrent = i === currentCycle - 1;
-        applyCell(gridEls.single.children[i], wl.single[i], revealed, isCurrent);
-        applyCell(gridEls.smt.children[i], wl.smt[i], revealed, isCurrent);
-        applyCell(gridEls.multi0.children[i], wl.multi[0][i], revealed, isCurrent);
-        applyCell(gridEls.multi1.children[i], wl.multi[1][i], revealed, isCurrent);
-      }
+      rowRefs.forEach(({ app, zoneEl, barEl, lineEl, valEl, effEl }) => {
+        const speedup = amdahlSpeedup(app.parallelFrac, cores);
+        const eff = Math.round((speedup / cores) * 100);
+        const widthPct = Math.max(4, (speedup / MAX_CORES) * 100);
+        zoneEl.style.width = `${ceilingPct}%`;
+        barEl.style.width = `${widthPct}%`;
+        lineEl.style.left = `${ceilingPct}%`;
+        valEl.textContent = `${speedup.toFixed(1)}×`;
+        effEl.textContent = `(${eff}%)`;
+      });
 
-      const sSingle = statsFor(wl.single, currentCycle);
-      const sSmt = statsFor(wl.smt, currentCycle);
-      const sM0 = statsFor(wl.multi[0], currentCycle);
-      const sM1 = statsFor(wl.multi[1], currentCycle);
-      const smtFinish = wl.smt.filter(Boolean).length;
-      const multiOps = sM0.ops + sM1.ops;
-
-      statSingleEl.textContent = `${sSingle.ops}/${wl.totalOps} ops · ${sSingle.util}% util · ${sSingle.stalls} stalls`;
-      statSmtEl.textContent = `${sSmt.ops}/${wl.totalOps} ops · ${sSmt.util}% util · ${sSmt.stalls} stalls`;
-      statMultiEl.textContent = `${multiOps}/${wl.totalOps} ops · 2 cores active`;
-
-      if (sSmt.ops === wl.totalOps) {
-        badgeSmtEl.style.display = 'inline-block';
-        badgeSmtEl.textContent = `Done @ c${smtFinish} · ${wl.smtSpeedup}`;
-      } else {
-        badgeSmtEl.style.display = 'none';
-      }
-
-      if (multiOps === wl.totalOps) {
-        badgeMultiEl.style.display = 'inline-block';
-        badgeMultiEl.textContent = `Done @ c8 · ${wl.multiSpeedup}`;
-      } else {
-        badgeMultiEl.style.display = 'none';
-      }
-
-      scSingleVal.textContent = wl.summary.singleVal;
-      scSingleNote.textContent = wl.summary.singleNote;
-      scSmtVal.textContent = wl.summary.smtVal;
-      scSmtNote.textContent = wl.summary.smtNote;
-      scMultiVal.textContent = wl.summary.multiVal;
-      scMultiNote.textContent = wl.summary.multiNote;
-
-      insightEl.textContent = wl.notes[currentCycle] || wl.notes[0];
-
-      btnPlay.textContent = playing ? 'Pause' : (currentCycle >= TOTAL_CYCLES ? 'Replay' : 'Play');
-      btnPlay.classList.toggle('active', playing);
-      btnMemory.classList.toggle('active', workloadKey === 'memory');
-      btnCompute.classList.toggle('active', workloadKey === 'compute');
+      updateKPIs();
+      renderDetail();
     }
 
-    function stopTimer() {
-      playing = false;
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-    }
+    function buildRows() {
+      filterBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+      });
 
-    function startTimer() {
-      stopTimer();
-      if (currentCycle >= TOTAL_CYCLES) currentCycle = 0;
-      playing = true;
-      render();
-      timer = setInterval(() => {
-        if (currentCycle < TOTAL_CYCLES) {
-          currentCycle++;
-          render();
-          if (currentCycle >= TOTAL_CYCLES) {
-            stopTimer();
-            render();
+      const visibleApps = activeFilter === 'all'
+        ? APPS
+        : activeFilter === 'ai'
+          ? APPS.filter(a => a.isAI)
+          : APPS.filter(a => a.category === activeFilter);
+
+      if (!visibleApps.some(a => a.id === selectedId) && visibleApps.length > 0) {
+        selectedId = visibleApps[0].id;
+      }
+
+      chartRowsEl.innerHTML = '';
+      rowRefs = visibleApps.map(app => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'row-item';
+
+        const badge = app.tag ? `<span class="ai-badge">${app.tag}</span>` : '';
+        row.innerHTML = `
+          <span class="label-col">
+            <i class="dot dot-${app.category}"></i>
+            <span class="app-name">${app.name}</span>
+            ${badge}
+          </span>
+          <span class="track">
+            <span class="ceiling-zone"></span>
+            <span class="bar-fill bar-${app.category}"></span>
+            <span class="ceiling-line"></span>
+          </span>
+          <span class="val-col mono">
+            <span class="speed-val"></span>
+            <span class="eff-val"></span>
+          </span>
+        `;
+
+        const zoneEl = row.querySelector('.ceiling-zone');
+        const barEl = row.querySelector('.bar-fill');
+        const lineEl = row.querySelector('.ceiling-line');
+        const valEl = row.querySelector('.speed-val');
+        const effEl = row.querySelector('.eff-val');
+
+        row.addEventListener('click', () => {
+          selectedId = app.id;
+          updateSelection();
+        });
+        row.addEventListener('mouseenter', () => {
+          if (selectedId !== app.id) {
+            selectedId = app.id;
+            updateSelection();
           }
-        }
-      }, 420);
+        });
+
+        chartRowsEl.appendChild(row);
+        return { app, row, zoneEl, barEl, lineEl, valEl, effEl };
+      });
+
+      updateValues();
+      updateSelection();
     }
 
-    btnPlay.addEventListener('click', () => (playing ? (stopTimer(), render()) : startTimer()));
-    btnStep.addEventListener('click', () => {
-      stopTimer();
-      currentCycle = currentCycle >= TOTAL_CYCLES ? 1 : currentCycle + 1;
-      render();
-    });
-    btnReset.addEventListener('click', () => {
-      stopTimer();
-      currentCycle = 0;
-      render();
-    });
-    btnMemory.addEventListener('click', () => {
-      workloadKey = 'memory';
-      currentCycle = 0;
-      startTimer();
-    });
-    btnCompute.addEventListener('click', () => {
-      workloadKey = 'compute';
-      currentCycle = 0;
-      startTimer();
+    sliderEl.addEventListener('input', (e) => {
+      cores = Number(e.target.value);
+      updateValues();
     });
 
-    initGrids();
-    startTimer();
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        buildRows();
+      });
+    });
+
+    buildRows();
   </script>
 </body>
 </html>
